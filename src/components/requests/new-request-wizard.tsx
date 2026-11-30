@@ -187,7 +187,7 @@ export function NewRequestWizard({ area, canChangeArea, withAreaStep, types, pro
           {canChangeArea && (
             <CardDescription>
               Rubro: <span className="font-semibold text-foreground">{area.name}</span>{' · '}
-              <Link href="/solicitudes/nueva" className="font-medium text-primary-600 hover:underline">Cambiar rubro</Link>
+              <Link href="/solicitudes/nueva" className="inline-flex min-h-11 items-center font-medium text-primary-600 hover:underline sm:min-h-0">Cambiar rubro</Link>
             </CardDescription>
           )}
         </CardHeader>
@@ -248,8 +248,9 @@ export function NewRequestWizard({ area, canChangeArea, withAreaStep, types, pro
           El espaciador evita que tape la paginación al final del listado. Sin contador: "N productos"
           se confundía con unidades; las cantidades se ven y se ajustan en la revisión. */}
       <div aria-hidden className="h-20" />
-      <div className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 rounded-lg shadow-elevated motion-safe:animate-enter-from-below sm:right-6 sm:bottom-6 lg:right-8 lg:bottom-8">
-        <Button data-workflow="next" disabled={!allValid} onClick={() => setStep(2)}>Siguiente<ArrowRight /></Button>
+      {/* Misma barra inferior que el paso de revisión: la acción queda en el borde y no tapa los botones "Agregar". */}
+      <div className={stepActionsClasses}>
+        <Button data-workflow="next" className="flex-1 sm:flex-none" disabled={!allValid} onClick={() => setStep(2)}>Siguiente ({selected.length} {selected.length === 1 ? 'producto' : 'productos'})<ArrowRight /></Button>
       </div>
     </>
   )

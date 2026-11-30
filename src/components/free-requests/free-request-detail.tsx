@@ -107,12 +107,12 @@ export async function FreeRequestDetailView({ id: rawId, feedback }: { id: strin
       <PageHeader
         title={<span className="flex flex-wrap items-center gap-3">Solicitud {formatRequestNumber(request.request_number)}<StatusBadge status={currentStatus} /></span>}
         description={
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-1">
             <span>Fecha de solicitud: {formatDateTime(request.created_at)}</span>
-            {who(request.created_by) && <><span aria-hidden>·</span><span>Solicitado por: <span className="font-semibold text-foreground">{who(request.created_by)}</span></span></>}
-            <span aria-hidden>·</span>
+            {who(request.created_by) && <><span aria-hidden className="hidden sm:inline">·</span><span>Solicitado por: <span className="font-semibold text-foreground">{who(request.created_by)}</span></span></>}
+            <span aria-hidden className="hidden sm:inline">·</span>
             <span>Rubro: Compras generales</span>
-            {center?.name && <><span aria-hidden>·</span><span>Centro: <span className="font-semibold text-foreground">{center.name}</span></span></>}
+            {center?.name && <><span aria-hidden className="hidden sm:inline">·</span><span>Centro: <span className="font-semibold text-foreground">{center.name}</span></span></>}
           </span>
         }
       />
@@ -133,6 +133,7 @@ export async function FreeRequestDetailView({ id: rawId, feedback }: { id: strin
           <CardTitle>Productos</CardTitle>
         </CardHeader>
         <CardContent>
+          <div className="hidden sm:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -160,6 +161,21 @@ export async function FreeRequestDetailView({ id: rawId, feedback }: { id: strin
               })}
             </TableBody>
           </Table>
+          </div>
+          <ul className="flex flex-col gap-3 sm:hidden">
+            {(lines ?? []).map((line) => {
+              const delivered = deliveredByLine.get(line.id) ?? 0
+              const pending = freeLinePending(line.requested_quantity, delivered)
+              const label = pending === 0 ? 'Entregado' : delivered > 0 ? 'Entrega parcial' : closed ? 'Cerrado' : 'Pendiente'
+              return (
+                <li key={line.id} className="rounded-lg border border-border p-3">
+                  <p className="text-sm font-semibold text-foreground">{line.description}</p>
+                  <p className="mt-2 text-sm text-foreground-secondary">Solicitado {line.requested_quantity ?? 1} · Entregado {delivered} · Pendiente {closed && pending > 0 ? 0 : pending}</p>
+                  <p className="mt-1 text-xs text-foreground-secondary">{label}</p>
+                </li>
+              )
+            })}
+          </ul>
         </CardContent>
       </Card>
 
@@ -184,7 +200,7 @@ export async function FreeRequestDetailView({ id: rawId, feedback }: { id: strin
                 <Label htmlFor="delivery-comment">Comentario (opcional)</Label>
                 <Input id="delivery-comment" name="comment" maxLength={FREE_REQUEST_COMMENT_MAX_LENGTH} />
               </div>
-              <div><Button type="submit">Registrar entrega</Button></div>
+              <div><Button type="submit" className="w-full sm:w-auto">Registrar entrega</Button></div>
             </form>
           </CardContent>
         </Card>
@@ -237,24 +253,32 @@ export async function FreeRequestDetailView({ id: rawId, feedback }: { id: strin
                         <Label htmlFor={`void-${delivery.id}`}>Motivo de la anulación</Label>
                         <Input id={`void-${delivery.id}`} name="reason" required maxLength={500} />
                       </div>
-                      <Button type="submit" variant="secondary">Anular entrega</Button>
+                      <Button type="submit" variant="secondary" className="w-full sm:w-auto">Anular entrega</Button>
                     </form>
                   )}
                   {isOwnCoordinator && confirmable.some((candidate) => candidate.id === delivery.id) && (
-                    <form action={confirmFreeDelivery.bind(null, id.data, delivery.id)} className="flex flex-col gap-3">
+                    <form action={confirmFreeDelivery.bind(null, id.data, delivery.id)} className="flex flex-col gap-4 rounded-lg border border-border p-4">
                       <p className="text-sm font-semibold">Confirmar recepción</p>
                       {deliveryLines.filter((line) => !one(line.receipt)).map((line) => {
                         const item = (lines ?? []).find((candidate) => candidate.id === line.free_request_line_id)
                         return (
-                          <div key={line.id} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                          <div key={line.id} className="flex flex-col gap-2 border-b border-border pb-3 last:border-b-0">
                             <input type="hidden" name={`line:${line.id}`} value="1" />
-                            <span className="flex-1 text-sm">{item?.description}</span>
-                            <Input aria-label={`Cantidad recibida de ${item?.description}`} name={`received:${line.id}`} type="number" inputMode="decimal" min={0} max={line.delivered_quantity} step="0.01" defaultValue={line.delivered_quantity} className="sm:w-32" />
-                            <Input aria-label={`Motivo si falta de ${item?.description}`} name={`reason:${line.id}`} placeholder="Motivo si no llegó todo" maxLength={500} className="sm:w-64" />
+                            <p className="text-sm">{item?.description} <span className="text-foreground-secondary">(entregado: {line.delivered_quantity})</span></p>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <div className="flex flex-col gap-1.5">
+                                <Label htmlFor={`received-${line.id}`}>Cantidad recibida</Label>
+                                <Input id={`received-${line.id}`} name={`received:${line.id}`} type="number" inputMode="decimal" min={0} max={line.delivered_quantity} step="0.01" defaultValue={line.delivered_quantity} />
+                              </div>
+                              <div className="flex flex-col gap-1.5">
+                                <Label htmlFor={`reason-${line.id}`}>Motivo si no llegó todo</Label>
+                                <Input id={`reason-${line.id}`} name={`reason:${line.id}`} maxLength={500} />
+                              </div>
+                            </div>
                           </div>
                         )
                       })}
-                      <div><Button type="submit">Confirmar recepción</Button></div>
+                      <Button type="submit" className="w-full sm:w-auto">Confirmar recepción</Button>
                     </form>
                   )}
                 </div>
@@ -278,7 +302,7 @@ export async function FreeRequestDetailView({ id: rawId, feedback }: { id: strin
                 <Label htmlFor="close-reason">Motivo</Label>
                 <Input id="close-reason" name="reason" required maxLength={500} />
               </div>
-              <Button type="submit" variant="secondary">Cerrar solicitud</Button>
+              <Button type="submit" variant="secondary" className="w-full sm:w-auto">Cerrar solicitud</Button>
             </form>
           </CardContent>
         </Card>
@@ -320,7 +344,7 @@ export async function FreeRequestDetailView({ id: rawId, feedback }: { id: strin
             <form action={observeAction} className="flex flex-col gap-3">
               <Label htmlFor="observation">Nueva observación</Label>
               <Textarea id="observation" name="text" required rows={3} maxLength={500} />
-              <div><Button type="submit" variant="secondary">Agregar observación</Button></div>
+              <div><Button type="submit" variant="secondary" className="w-full sm:w-auto">Agregar observación</Button></div>
             </form>
           )}
         </CardContent>

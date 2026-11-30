@@ -1,3 +1,4 @@
+import { FiltersDisclosure } from '@/components/filter-disclosure'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
 import Link from 'next/link'
@@ -62,7 +63,9 @@ export default async function CatalogsPage({ searchParams }: { searchParams: Pro
       />
       <CatalogTabs />
       {feedbackMessage(params.error) && <div className="mb-6"><FormError>{feedbackMessage(params.error)}</FormError></div>}
-      <ProductFilters areas={multipleAreas ? areas : undefined} rubro={filters.rubro} types={filterTypes} buscar={filters.buscar} tipo={filters.tipo} estado={filters.estado} />
+      <FiltersDisclosure>
+              <ProductFilters areas={multipleAreas ? areas : undefined} rubro={filters.rubro} types={filterTypes} buscar={filters.buscar} tipo={filters.tipo} estado={filters.estado} />
+      </FiltersDisclosure>
       <Card>
         <ListPending><Suspense fallback={<RequestListSkeleton rows={filters.por_pagina} />}>
           <ProductsList filters={filters} areas={multipleAreas ? areas : undefined} />

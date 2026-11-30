@@ -9,15 +9,15 @@ export function StatTile({ icon: Icon, label, value, detail, delta, trend }: { i
   return (
     <Card className="flex flex-col gap-3 p-4 sm:p-5">
       <div className="flex items-center gap-2 text-sm leading-5 font-medium text-foreground-secondary">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-100 text-primary-600"><Icon className="size-4" aria-hidden /></span>
-        <span className="min-w-0 truncate">{label}</span>
+        <span className="hidden size-7 shrink-0 items-center justify-center rounded-md bg-primary-100 text-primary-600 sm:flex"><Icon className="size-4" aria-hidden /></span>
+        <span className="min-w-0 line-clamp-2">{label}</span>
       </div>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-3xl leading-9 font-bold tracking-tight text-foreground">{value}</p>
-          {detail && <p className="mt-0.5 truncate text-xs leading-4 text-foreground-muted">{detail}</p>}
+          <p className="text-2xl leading-8 font-bold tracking-tight text-foreground sm:text-3xl sm:leading-9">{value}</p>
+          {detail && <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-foreground-muted">{detail}</p>}
         </div>
-        {trend && trend.length > 1 && <Sparkline values={trend} />}
+        {trend && trend.length > 1 && <span className="hidden sm:block"><Sparkline values={trend} /></span>}
       </div>
       {delta && <DeltaBadge {...delta} />}
     </Card>

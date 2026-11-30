@@ -47,7 +47,7 @@ export function VehicleRequestForm({ vehicles, vehicleId }: { vehicles: { id: st
           </FormItem>
         )} />
         {error && <Alert variant="destructive">{error}</Alert>}
-        <div><Button type="submit" disabled={pending}>{pending ? 'Enviando...' : 'Enviar solicitud'}</Button></div>
+        <div><Button type="submit" disabled={pending} className="w-full sm:w-auto">{pending ? 'Enviando...' : 'Enviar solicitud'}</Button></div>
       </form>
     </Form>
   )

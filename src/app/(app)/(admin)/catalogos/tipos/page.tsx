@@ -1,3 +1,4 @@
+import { FiltersDisclosure } from '@/components/filter-disclosure'
 import Link from 'next/link'
 import { Pencil, Plus, SearchX, Tags } from 'lucide-react'
 import { z } from 'zod'
@@ -117,7 +118,9 @@ export default async function ProductTypesPage({ searchParams }: { searchParams:
         </Card>
       )}
 
-      <ProductTypeFilters areas={multipleAreas ? areas : undefined} buscar={filters.buscar} rubro={filters.rubro} estado={filters.estado} />
+      <FiltersDisclosure>
+              <ProductTypeFilters areas={multipleAreas ? areas : undefined} buscar={filters.buscar} rubro={filters.rubro} estado={filters.estado} />
+      </FiltersDisclosure>
       <Card>
         {error ? <ErrorState title="No pudimos cargar los tipos de producto" />
           : pageRows.length === 0 ? (

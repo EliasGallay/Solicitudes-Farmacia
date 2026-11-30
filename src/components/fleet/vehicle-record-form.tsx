@@ -55,7 +55,7 @@ export function VehicleRecordForm({ vehicleId, requestId }: { vehicleId?: string
         <FormField control={form.control} name="description" render={({ field }) => <FormItem className="md:col-span-2"><FormLabel>{closing ? 'Qué se reparó' : 'Qué se hizo'}</FormLabel><FormControl><Textarea {...field} rows={3} maxLength={FLEET_DESCRIPTION_MAX} placeholder={closing ? 'Ej.: Cambio de pastillas y discos de freno delanteros' : 'Ej.: Cambio de aceite y filtros'} /></FormControl><FormMessage /></FormItem>} />
         <FormField control={form.control} name="workshop" render={({ field }) => <FormItem className="md:col-span-2"><FormLabel>Dónde</FormLabel><FormControl><Input {...field} maxLength={WORKSHOP_MAX} placeholder="Taller, concesionario o lugar" autoComplete="off" /></FormControl><FormMessage /></FormItem>} />
         {error && <Alert variant="destructive" className="md:col-span-2">{error}</Alert>}
-        <div className="md:col-span-2"><Button type="submit" disabled={pending}>{pending ? 'Guardando...' : closing ? 'Completar solicitud' : 'Cargar en el historial'}</Button></div>
+        <div className="md:col-span-2"><Button type="submit" disabled={pending} className="w-full sm:w-auto">{pending ? 'Guardando...' : closing ? 'Completar solicitud' : 'Cargar en el historial'}</Button></div>
       </form>
     </Form>
   )

@@ -1,3 +1,4 @@
+import { FiltersDisclosure } from '@/components/filter-disclosure'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
 import Link from 'next/link'
@@ -53,7 +54,9 @@ export default async function VehicleRequestsPage({ searchParams }: { searchPara
         description="Pedidos de mantenimiento y reparación de los vehículos."
         actions={<Link href="/movilidad/solicitudes/nueva" className={buttonVariants()}><Wrench />Pedir reparación</Link>}
       />
-      <VehicleRequestFilters buscar={filters.buscar} estado={filters.estado} vehiculo={filters.vehiculo} vehicles={vehicles} />
+      <FiltersDisclosure>
+              <VehicleRequestFilters buscar={filters.buscar} estado={filters.estado} vehiculo={filters.vehiculo} vehicles={vehicles} />
+      </FiltersDisclosure>
       <Card>
         <ListPending><Suspense fallback={<RequestListSkeleton rows={filters.por_pagina} />}>
           <RequestsList filters={filters} />
@@ -101,7 +104,7 @@ async function RequestsList({ filters }: { filters: Filters }) {
   if (rows.length === 0) {
     return filters.buscar || filters.estado || filters.vehiculo || total > 0
       ? <EmptyState icon={SearchX} title="No encontramos solicitudes">Probá modificando los filtros aplicados.</EmptyState>
-      : <EmptyState icon={ClipboardList} title="No hay solicitudes abiertas" action={<Link href="/movilidad/solicitudes/nueva" className={buttonVariants()}><Wrench />Pedir reparación</Link>}>Las solicitudes completadas y canceladas se ven eligiendo otro estado.</EmptyState>
+      : <EmptyState icon={ClipboardList} title="No hay solicitudes abiertas">Las solicitudes completadas y canceladas se ven eligiendo otro estado.</EmptyState>
   }
 
   return (
