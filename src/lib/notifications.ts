@@ -10,6 +10,7 @@ type SupabaseClient = Awaited<ReturnType<typeof createSupabaseServerClient>>
 export const notificationKinds = [
   'request.created', 'request.cancelled', 'delivery.registered', 'delivery.voided', 'items.closed', 'delivery.received', 'receipt.difference', 'receipt.resolved',
   'vehicle_request.created', 'vehicle_request.purchase_requirement', 'vehicle_request.completed', 'vehicle_request.cancelled',
+  'free_request.created', 'free_request.closed', 'free_request.delivery_registered', 'free_request.delivery_voided', 'free_request.received', 'free_request.receipt_difference',
 ] as const
 export type NotificationKind = (typeof notificationKinds)[number]
 
@@ -33,6 +34,7 @@ export type NotificationContext = {
 // si quien la recibe ya no la puede ver (por ejemplo, le quitaron el rubro): se muestra un texto genérico.
 export function notificationText(context: NotificationContext): { title: string; body: string } {
   if (context.kind.startsWith('vehicle_request.')) return vehicleNotificationText(context)
+  if (context.kind.startsWith('free_request.')) return freeRequestNotificationText(context)
   const admin = context.recipientRole === 'admin'
   const number = context.requestNumber != null ? formatRequestNumber(context.requestNumber) : null
   const area = context.areaName ? ` (${context.areaName})` : ''
@@ -123,4 +125,34 @@ export function formatUnreadCount(count: number) {
 export async function countUnreadNotifications(supabase: SupabaseClient) {
   const { count, error } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null)
   return error ? 0 : (count ?? 0)
+}
+
+// Compras generales (pedido libre, supabase/migrations/202611300010_free_request_notifications.sql). Mismo tono
+// que el resto; la solicitud se nombra igual, y el rubro es siempre Compras generales.
+function freeRequestNotificationText(context: NotificationContext): { title: string; body: string } {
+  const admin = context.recipientRole === 'admin'
+  const number = context.requestNumber != null ? formatRequestNumber(context.requestNumber) : null
+  const owner = admin ? (context.centerName ? ` de ${context.centerName}` : '') : ' de tu centro'
+  const request = number ? `la solicitud ${number}${owner}` : 'una solicitud'
+  const center = context.centerName ?? 'El centro'
+  switch (context.kind) {
+    case 'free_request.created':
+      return admin
+        ? { title: 'Compras generales nueva', body: `${center} pidió ${number ? `la solicitud ${number}` : 'una solicitud'} (Compras generales).` }
+        : { title: 'Compras generales nueva', body: `Se cargó ${request} (Compras generales).` }
+    case 'free_request.closed':
+      return { title: 'Solicitud cerrada', body: `Se cerró ${request} (Compras generales). Lo pendiente no se va a entregar.` }
+    case 'free_request.delivery_registered':
+      return admin
+        ? { title: 'Entrega registrada', body: `Se registró una entrega de ${request} (Compras generales).` }
+        : { title: 'Entrega registrada', body: `Se registró una entrega de ${request} (Compras generales). Confirmá la recepción cuando llegue.` }
+    case 'free_request.delivery_voided':
+      return { title: 'Entrega anulada', body: `Se anuló una entrega de ${request} (Compras generales).` }
+    case 'free_request.received':
+      return { title: 'Recepción confirmada', body: `Se confirmó la recepción de ${request} (Compras generales), sin diferencias.` }
+    case 'free_request.receipt_difference':
+      return { title: 'Diferencia en la recepción', body: `Se informaron diferencias en la recepción de ${request} (Compras generales). La administración la va a revisar.` }
+    default:
+      return { title: 'Novedad', body: `Hay una novedad en ${request}.` }
+  }
 }

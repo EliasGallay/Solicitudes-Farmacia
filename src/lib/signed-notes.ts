@@ -43,3 +43,22 @@ export async function getSignedNotes(supabase: SupabaseClient, filter: { request
     createdBy: row.created_by,
   }))
 }
+
+// Remitos firmados de un pedido libre (supabase/migrations/202611300006_free_signed_notes.sql). Misma forma
+// que getSignedNotes; la tabla es otra porque los pedidos libres son tablas propias.
+export async function getFreeSignedNotes(supabase: SupabaseClient, freeRequestId: string): Promise<SignedNote[]> {
+  const { data, error } = await supabase.from('free_request_signed_notes').select('id, delivery_id, storage_path, content_type, created_at, created_by').eq('free_request_id', freeRequestId).order('created_at')
+  if (error || !data?.length) return []
+
+  const rows = data as { id: string; delivery_id: string; storage_path: string; content_type: string; created_at: string; created_by: string }[]
+  const { data: urls } = await supabase.storage.from(SIGNED_NOTES_BUCKET).createSignedUrls(rows.map((row) => row.storage_path), URL_TTL_SECONDS)
+  const byPath = new Map((urls ?? []).map((entry) => [entry.path, entry.signedUrl]))
+  return rows.map((row) => ({
+    id: row.id,
+    deliveryId: row.delivery_id,
+    url: byPath.get(row.storage_path) || null,
+    isPdf: row.content_type === 'application/pdf',
+    createdAt: row.created_at,
+    createdBy: row.created_by,
+  }))
+}

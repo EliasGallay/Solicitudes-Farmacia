@@ -11,7 +11,7 @@ export type NavAccess = { supplies: boolean; fleet: boolean }
 const suppliesNavigation: NavItem[] = [
   { href: '/solicitudes', label: 'Solicitudes', icon: FileText },
   // Acceso directo a lo que el centro tiene que confirmar, sin pasar por filtros ni notificaciones.
-  { href: '/solicitudes?estado=por_confirmar', estado: 'por_confirmar', label: 'Por confirmar', icon: PackageCheck, tour: 'nav-pending-receipts' },
+  { href: '/solicitudes?estado=por_confirmar', estado: 'por_confirmar', label: 'Por recibir', icon: PackageCheck, tour: 'nav-pending-receipts' },
   { href: '/solicitudes/nueva', label: 'Nueva solicitud', icon: CirclePlus },
   { href: '/catalogo', label: 'Catálogo', icon: Package },
 ]
@@ -30,6 +30,11 @@ export function requesterNavigation(access: NavAccess): NavItem[] {
 export const purchasingNavigation: NavItem[] = [
   { href: '/solicitudes', label: 'Solicitudes', icon: FileText },
 ]
+
+// Coordinador de centro: lo de solicitante, más pedidos libres de su centro.
+export function coordinatorNavigation(access: NavAccess): NavItem[] {
+  return requesterNavigation(access)
+}
 
 // "Nueva solicitud" está oculta para el admin por ahora; la ruta sigue disponible.
 export const adminNavigation: NavItem[] = [

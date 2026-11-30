@@ -1,3 +1,4 @@
+import { isCenterRole } from '@/lib/users'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { PackageCheck, Printer } from 'lucide-react'
@@ -25,7 +26,7 @@ export default async function ConfirmReceiptPage({ params }: { params: Promise<{
   if (!id.success) return <><BackButton fallback="/solicitudes" /><Card><ErrorState title="No encontramos la solicitud" /></Card></>
   const detailHref = `/solicitudes/${id.data}`
   // El admin no confirma recepciones: las confirma el centro.
-  if (role !== 'requester') redirect(detailHref)
+  if (!isCenterRole(role)) redirect(detailHref)
 
   const [{ data: request, error }, { data: deliveries, error: deliveriesError }] = await Promise.all([
     supabase.from('requests').select('id, request_number, request_status, purchase_requirement_number').eq('id', id.data).maybeSingle(),

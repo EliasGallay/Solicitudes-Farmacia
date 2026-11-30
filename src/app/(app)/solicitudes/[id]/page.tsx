@@ -1,3 +1,5 @@
+import { FreeRequestDetailView } from '@/components/free-requests/free-request-detail'
+import { isCenterRole } from '@/lib/users'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
 import Link from 'next/link'
@@ -52,11 +54,17 @@ const feedbackSchema = z.object({
 type Feedback = z.infer<typeof feedbackSchema>
 
 export default async function RequestDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
-  await requireSession()
+  const { supabase } = await requireSession()
   const id = z.string().uuid().safeParse((await params).id)
   const query = await searchParams
   const filters = productFiltersSchema.parse(query)
   const feedback = feedbackSchema.parse(query)
+
+  // Pedido de compra general: misma pantalla de solicitudes, con su propio detalle (src/components/free-requests).
+  if (id.success) {
+    const { data: freeRequest } = await supabase.from('free_requests').select('id').eq('id', id.data).maybeSingle()
+    if (freeRequest) return <FreeRequestDetailView id={id.data} feedback={query} />
+  }
 
   return (
     <>
@@ -224,9 +232,9 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
 
   const newDelivery = feedback.remito ? deliveries.find((delivery) => delivery.id === feedback.remito && !delivery.voidedAt) : undefined
   // El solicitante puede cancelar mientras nada se haya entregado (la base lo vuelve a validar).
-  const canCancel = role === 'requester' && summary.pending > 0 && summary.delivered === 0
+  const canCancel = isCenterRole(role) && summary.pending > 0 && summary.delivered === 0
   // Cualquier solicitante del centro confirma lo que llegó (la base lo vuelve a validar).
-  const canConfirm = role === 'requester' && unconfirmedLines > 0
+  const canConfirm = isCenterRole(role) && unconfirmedLines > 0
   // Entrega activa más antigua con líneas sin confirmar, para el acceso del admin.
   const firstUnconfirmed = isAdmin ? deliveries.find((delivery) => !delivery.voidedAt && delivery.unconfirmed) : undefined
 
@@ -312,7 +320,7 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
           <Link href={`/solicitudes/${id}/recibir`} className={buttonVariants({ className: 'shrink-0' })}>Confirmar recepción</Link>
         </Card>
       )}
-      {role === 'requester' && !canConfirm && openDifferences.length > 0 && (
+      {isCenterRole(role) && !canConfirm && openDifferences.length > 0 && (
         <Card className="mb-6 flex gap-3 border-warning bg-warning-muted/40 p-4 text-sm sm:p-5">
           <TriangleAlert className="size-5 shrink-0 text-warning" aria-hidden />
           <p><span className="font-semibold">Se informaron diferencias en {openDifferences.length === 1 ? '1 producto' : `${openDifferences.length} productos`}.</span> La administración las está revisando; la solicitud se dará por recibida cuando se resuelvan.</p>

@@ -57,7 +57,8 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const purchasing = role === 'purchasing'
   const filters = filtersSchema.parse(await searchParams)
   // El rubro solo se muestra y se filtra cuando el usuario ve más de uno.
-  const [areas, centers] = await Promise.all([getAreas().then((result) => result ?? []), isAdmin || purchasing ? getCenters().then((result) => result ?? []) : null])
+  // Compras generales es un rubro de solicitudes: lo ven quienes pueden ver pedidos libres (no el solicitante).
+  const [areas, centers] = await Promise.all([getAreas(false, false, role !== 'requester').then((result) => result ?? []), isAdmin || purchasing ? getCenters().then((result) => result ?? []) : null])
   const multipleAreas = areas.length > 1
   if (!multipleAreas || !selectedArea(areas, filters.rubro)) filters.rubro = undefined
   // El centro solo lo ven y lo filtran el admin y Compras: el solicitante ve únicamente el suyo.
@@ -98,7 +99,7 @@ async function RequestsList({ filters, view, areas, areaColumn, centers, purchas
   //   tolerando errores de tipeo (searchTerms).
   const number = filters.buscar ? parseRequestNumber(filters.buscar) : null
 
-  let query = supabase.from('requests').select('id, area, health_center_id, request_number, created_at, request_status, purchase_requirement_number, receipt_unconfirmed_count, receipt_discrepancy_count, request_items(count)', { count: 'exact' })
+  let query = supabase.from('solicitudes_unificadas').select('id, tipo, area, health_center_id, request_number, created_at, request_status, purchase_requirement_number, receipt_unconfirmed_count, receipt_discrepancy_count, items_count', { count: 'exact' })
   if (filters.rubro) query = query.eq('area', filters.rubro)
   if (filters.centro) query = query.eq('health_center_id', filters.centro)
   if (number !== null && /^\d+$/.test(filters.buscar!.trim())) query = query.or(`request_number_text.ilike.${likeContains(String(number))},purchase_requirement_number.ilike.${likeContains(filters.buscar!.trim())}`)
@@ -129,7 +130,7 @@ async function RequestsList({ filters, view, areas, areaColumn, centers, purchas
       id: request.id as string,
       number: request.request_number as number,
       createdAt: request.created_at as string,
-      productCount: (request.request_items as { count: number }[] | null)?.[0]?.count ?? 0,
+      productCount: (request.items_count as number | null) ?? 0,
       status,
       purchase: request.purchase_requirement_number !== null,
       area: areaName(areas, request.area as string),
