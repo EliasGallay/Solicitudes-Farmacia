@@ -192,6 +192,21 @@ Gestión de personal (solo admin, `/personal`):
 3. Aplicar `supabase/migrations/202611280001_staff_edit.sql` **después** del punto 2 (corrección de licencias y novedades).
 4. Aplicar `supabase/migrations/202611280002_staff_incident_event_void.sql` **después** del punto 3 (anulación de seguimientos).
 
+Pedidos libres y rol Coordinador de centro (`/pedidos-libres`, diseño en `docs/plans/diseno-pedido-libre-coordinador.md`). Aplicar en este orden, cada una en su propia ejecución:
+
+1. `supabase/migrations/202611300001_coordinator_role.sql` (valor `coordinator` del enum; va sola).
+2. `supabase/migrations/202611300002_free_requests.sql` (tablas, estado calculado y RLS).
+3. `supabase/migrations/202611300003_free_request_rpcs.sql` (RPC de creación, entrega, confirmación, anulación, cierre y observaciones).
+4. `supabase/migrations/202611300004_coordinator_access.sql` (perfil, alta de usuarios y pedidos normales del coordinador).
+5. `supabase/migrations/202611300005_coordinator_receipts.sql` (el coordinador confirma recepciones y cancela pedidos normales de su centro).
+6. `supabase/migrations/202611300006_free_signed_notes.sql` (remitos firmados de pedidos libres y nombres para la trazabilidad).
+7. `supabase/migrations/202611300007_solicitudes_unificadas.sql` (número compartido con las solicitudes y vista `solicitudes_unificadas`, que usan Solicitudes, el panel de inicio y el menú).
+8. `supabase/migrations/202611300008_compras_generales_rubro.sql` (rubro «Compras generales», con `kind = free`; lo ven el coordinador, compras y el admin).
+9. `supabase/migrations/202611300009_free_delivery_numbers.sql` (remito `REM-n` de las entregas de compras generales, de la misma secuencia que las de catálogo).
+10. `supabase/migrations/202611300010_free_request_notifications.sql` (notificaciones de compras generales, y de los coordinadores también para pedidos normales).
+
+Correr `supabase/checks/pedido-libre.sql` en una base local después del punto 10: cada fila tiene que empezar con «ok». El check cubre solo las reglas de pedido libre (puntos 1 a 4); las migraciones 7 a 10 se verificaron con consultas puntuales.
+
 ### Primer administrador
 
 La cuenta inicial se crea a mano. Las demás se crean desde `/usuarios`.
