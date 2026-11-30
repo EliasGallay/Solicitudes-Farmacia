@@ -74,9 +74,9 @@ function Brand({ className }: { className?: string }) {
   return (
     <Link data-tour="brand" href="/" className={cn('flex min-w-0 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400', className)}>
       <Landmark className="size-9 shrink-0" aria-hidden />
-      <span className="flex min-w-0 flex-col">
-        <span className="text-xs leading-4 font-bold tracking-wide uppercase">Municipalidad de Funes</span>
-        <span className="text-sm leading-5 text-sidebar-muted">Solicitudes de Insumos</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[11px] leading-4 font-bold tracking-wide uppercase sm:text-xs">Municipalidad de Funes</span>
+        <span className="truncate text-xs leading-4 text-sidebar-muted sm:text-sm sm:leading-5">Solicitudes de Insumos</span>
       </span>
     </Link>
   )
@@ -101,8 +101,8 @@ function SidebarBody({ role, userName, centerName, pendingReceipts, access, noti
       <div data-tour="profile" className={cn('flex flex-col gap-1 border-t border-sidebar-muted/25 pt-4', !showNotifications && 'mt-auto')}>
         <Link href="/perfil" title="Mi perfil" aria-current={onProfile ? 'page' : undefined} className={cn('flex items-center gap-3 rounded-md px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400', onProfile ? 'bg-sidebar-active text-white' : 'hover:bg-sidebar-hover')}>
           <CircleUser className={cn('size-8 shrink-0', onProfile ? 'text-white' : 'text-sidebar-muted')} aria-hidden />
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm leading-5 font-semibold">{userName}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="line-clamp-2 text-sm leading-5 font-semibold">{userName}</span>
             {centerName && <span className={cn('truncate text-xs leading-4', onProfile ? 'text-white/80' : 'text-sidebar-muted')}>{centerName}</span>}
             <span className="sr-only">Mi perfil</span>
           </span>
@@ -182,7 +182,7 @@ export function MobileNavigation(props: SidebarProps) {
         <div className="flex w-full flex-col overflow-y-auto bg-sidebar p-3">
           <div className="mb-6 flex items-center justify-between gap-2">
             <Brand className="px-3 py-3" />
-            <button type="button" aria-label="Cerrar menú" onClick={() => dialogRef.current?.close()} className="flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-sidebar-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400">
+            <button type="button" aria-label="Cerrar menú" autoFocus onClick={() => dialogRef.current?.close()} className="flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-sidebar-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400">
               <X className="size-6" aria-hidden />
             </button>
           </div>

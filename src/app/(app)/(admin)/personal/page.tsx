@@ -12,7 +12,6 @@ import { buttonVariants } from '@/components/ui/button'
 import { ListFooter } from '@/components/list-footer'
 import { Card, CardFooter } from '@/components/ui/card'
 import { listHref, pageParamSchema, pageSizeParam, pageSizeParamSchema } from '@/lib/filters'
-import { MobileList, MobileListFields, MobileListHeader, MobileListItem } from '@/components/ui/mobile-list'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { argentinaDate, shiftDate } from '@/lib/requests'
 import { requireRole } from '@/lib/session'
@@ -134,35 +133,43 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const emptyWithoutFilters = everyone.length === 0
 
   return (
-    <div className="grid gap-6">
+    <div className="grid">
       <PageHeader
         title="Gestión de personal"
         description="Licencias y permisos del personal de salud."
         actions={<StaffCreateDialog centers={centers} />}
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
         {cards.map((card) => (
           <Link
             key={card.label}
             href={card.href}
             aria-current={card.selected ? 'true' : undefined}
-            className={`rounded-lg border p-4 transition-colors hover:bg-surface-hover ${card.selected ? 'border-primary bg-surface-accent' : 'border-border bg-surface'}`}
+            className={`rounded-lg border p-3 transition-colors sm:p-4 hover:bg-surface-hover ${card.selected ? 'border-primary bg-surface-accent' : 'border-border bg-surface'}`}
           >
-            <p className="text-sm text-foreground-secondary">{card.label}</p>
-            <p className="mt-1 text-2xl font-semibold text-foreground">{card.value}</p>
+            <p className="text-xs text-foreground-secondary sm:text-sm">{card.label}</p>
+            <p className="mt-1 text-xl font-semibold text-foreground sm:text-2xl">{card.value}</p>
           </Link>
         ))}
       </div>
 
-      <StaffFilters
-        q={params.q}
-        profesion={params.profesion}
-        centro={params.centro}
-        estado={estado}
-        professions={professions}
-        centers={centers.map((center) => ({ value: center.id, label: center.name }))}
-      />
+      <details className="group mb-6 rounded-lg border border-border bg-surface p-4 shadow-card">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold text-foreground lg:hidden">
+          Filtros
+          <span aria-hidden className="text-foreground-secondary transition-transform group-open:rotate-180">▾</span>
+        </summary>
+        <div className="mt-4 hidden group-open:block lg:mt-0 lg:block">
+        <StaffFilters
+          q={params.q}
+          profesion={params.profesion}
+          centro={params.centro}
+          estado={estado}
+          professions={professions}
+          centers={centers.map((center) => ({ value: center.id, label: center.name }))}
+        />
+        </div>
+      </details>
 
       {emptyWithoutFilters ? (
         <EmptyState icon={IdCard} title="Todavía no hay personal cargado" action={<Link href={`${PATH}?nuevo=1`} className={buttonVariants({ variant: 'default' })}>Cargar trabajador</Link>}>
@@ -210,21 +217,19 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
             </TableBody>
           </Table>
 
-          <div className="p-4">
-          <MobileList>
+          <ul className="divide-y divide-border">
             {visible.map((member) => (
-              <MobileListItem key={member.id}>
-                <MobileListHeader
-                  title={<Link href={`${PATH}/${member.id}`}>{member.lastName}, {member.firstName}</Link>}
-                  subtitle={member.profession || undefined}
-                  aside={member.active ? <Badge variant={member.status.tone === 'working' ? 'success' : 'warning'}>{member.status.label}</Badge> : <Badge variant="neutral">Dado de baja</Badge>}
-                />
-                <MobileListFields fields={[{ label: 'CAPS', value: member.centerNames.join(', ') || '—' }]} />
-                <RowActions member={member} />
-              </MobileListItem>
+              <li key={member.id} className="flex items-center gap-3 px-4 py-3">
+                <Link href={`${PATH}/${member.id}`} className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-foreground">{member.lastName}, {member.firstName}</span>
+                  <span className="block truncate text-xs text-foreground-secondary">{member.profession || '—'} · {member.centerNames.join(', ') || '—'}</span>
+                </Link>
+                {member.active ? <Badge variant={member.status.tone === 'working' ? 'success' : 'warning'}>{member.status.label}</Badge> : <Badge variant="neutral">Dado de baja</Badge>}
+                <RowActions member={member} compact />
+              </li>
             ))}
-          </MobileList>
-          </div>
+          </ul>
+
           <CardFooter divided>
             <ListFooter page={currentPage} pageSize={pageSize} shown={visible.length} total={total} noun="personas" hrefFor={pageHref} />
           </CardFooter>

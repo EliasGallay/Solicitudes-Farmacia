@@ -1,3 +1,5 @@
+import { FiltersDisclosure } from '@/components/filter-disclosure'
+import { AuditChanges } from '@/components/audit/audit-changes'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
 import Link from 'next/link'
@@ -41,7 +43,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="Auditoría" description="Registro inmutable de las operaciones sobre solicitudes y entregas: quién hizo qué, cuándo y por qué." />
-      <AuditFilters users={(users ?? []).map((user) => ({ id: user.user_id as string, name: user.full_name as string }))} accion={filters.accion} usuario={filters.usuario} desde={filters.desde} hasta={filters.hasta} />
+      <FiltersDisclosure>
+              <AuditFilters users={(users ?? []).map((user) => ({ id: user.user_id as string, name: user.full_name as string }))} accion={filters.accion} usuario={filters.usuario} desde={filters.desde} hasta={filters.hasta} />
+      </FiltersDisclosure>
       <Card>
         <ListPending><Suspense fallback={<RequestListSkeleton rows={filters.por_pagina} />}>
           <AuditList filters={filters} />
@@ -88,17 +92,7 @@ async function AuditList({ filters }: { filters: Filters }) {
                 <p className="text-sm text-foreground-secondary">
                   {relationOne(event.actor as { full_name: string } | { full_name: string }[] | null)?.full_name ?? '—'} · Motivo: <span className="text-foreground">{event.reason as string}</span>
                 </p>
-                <details className="text-xs">
-                  <summary className="cursor-pointer text-foreground-secondary hover:text-foreground">Datos antes y después</summary>
-                  <div className="mt-2 grid gap-2 md:grid-cols-2">
-                    {[['Antes', event.before_data], ['Después', event.after_data]].map(([label, value]) => (
-                      <div key={label as string} className="min-w-0">
-                        <p className="mb-1 font-semibold text-foreground-secondary">{label as string}</p>
-                        <pre className="overflow-x-auto rounded-md bg-surface-muted p-2">{value ? JSON.stringify(value, null, 2) : '—'}</pre>
-                      </div>
-                    ))}
-                  </div>
-                </details>
+                <AuditChanges before={event.before_data} after={event.after_data} />
               </li>
             )
           })}

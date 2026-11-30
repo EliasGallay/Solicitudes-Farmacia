@@ -28,11 +28,11 @@ export function RequestStepper({ current, withArea = false, free = false }: { cu
         return (
           <li key={label} aria-current={active ? 'step' : undefined} className="flex items-start">
             {index > 0 && (
-              <span aria-hidden className="mt-4 h-0.5 w-4 overflow-hidden rounded-full bg-border-strong sm:w-24">
+              <span aria-hidden className="mt-4 h-0.5 w-2 overflow-hidden rounded-full bg-border-strong sm:w-24">
                 {reached && <span className={cn('block h-full origin-left bg-primary-500', active && 'motion-safe:animate-step-fill')} />}
               </span>
             )}
-            <div className="flex w-20 flex-col items-center gap-2 text-center sm:w-40">
+            <div className="flex w-16 flex-col items-center gap-2 text-center sm:w-40">
               <span className="relative flex size-9 items-center justify-center">
                 {active && <span aria-hidden className="absolute inset-0 rounded-full bg-primary-400 motion-safe:animate-step-halo" />}
                 <span

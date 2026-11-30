@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Building2, Pencil, Plus } from 'lucide-react'
 import { z } from 'zod'
 import { createCenter, toggleCenter, updateCenter } from '@/app/center-actions'
-import { CenterBadge } from '@/components/center-badge'
+import { CenterDot } from '@/components/center-badge'
 import { ConfirmSubmit } from '@/components/confirm-submit'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
@@ -82,7 +82,7 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
                     {editing === row.id ? <RenameForm row={row} /> : (
                       <>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <CenterBadge name={row.name} tone={row.tone} />
+                          <span className="flex items-center gap-2.5 text-base font-semibold text-foreground"><CenterDot tone={row.tone} />{row.name}</span>
                           <ProductStatusBadge active={row.active} />
                         </div>
                         <p className="mt-1 text-xs leading-4"><UserCount row={row} /></p>
@@ -108,7 +108,7 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
                     </TableRow>
                   ) : (
                     <TableRow key={row.id}>
-                      <TableCell><CenterBadge name={row.name} tone={row.tone} /></TableCell>
+                      <TableCell><span className="flex items-center gap-2.5 text-base font-semibold text-foreground"><CenterDot tone={row.tone} />{row.name}</span></TableCell>
                       <TableCell className="text-right tabular-nums"><UserCount row={row} /></TableCell>
                       <TableCell><ProductStatusBadge active={row.active} /></TableCell>
                       <TableCell><div className="flex justify-end gap-1"><RowActions row={row} /></div></TableCell>

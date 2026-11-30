@@ -16,7 +16,9 @@ type ConfirmSubmitProps = ButtonProps & {
 
 // Botón de envío de un <form action={...}> que pide confirmación con ConfirmDialog antes de enviar.
 // Al confirmar envía el form con este botón como submitter (se conservan name/value del botón).
-export function ConfirmSubmit({ title, description, confirmLabel, tone, children, variant = 'ghost', disabled, ...props }: ConfirmSubmitProps) {
+export function ConfirmSubmit({ title, description, confirmLabel, tone, children, variant: variantProp, disabled, ...props }: ConfirmSubmitProps) {
+  // Sin variante explícita, el color sigue al tono: un tono destructivo se ve rojo, no como un enlace.
+  const variant = variantProp ?? (tone === 'destructive' ? 'destructive' : 'ghost')
   const buttonRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const { pending } = useFormStatus()

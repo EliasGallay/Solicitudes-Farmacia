@@ -1,3 +1,4 @@
+import { FiltersDisclosure } from '@/components/filter-disclosure'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
 import Link from 'next/link'
@@ -55,7 +56,9 @@ export default async function FleetPage({ searchParams }: { searchParams: Promis
         )}
       />
       {feedbackMessage(params.error) && <div className="mb-6"><FormError>{feedbackMessage(params.error)}</FormError></div>}
-      <VehicleFilters buscar={filters.buscar} estado={filters.estado} />
+      <FiltersDisclosure>
+              <VehicleFilters buscar={filters.buscar} estado={filters.estado} />
+      </FiltersDisclosure>
       <Card>
         <ListPending><Suspense fallback={<RequestListSkeleton rows={filters.por_pagina} />}>
           <VehiclesList filters={filters} isAdmin={isAdmin} />

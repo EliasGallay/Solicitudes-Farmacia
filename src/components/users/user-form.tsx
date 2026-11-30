@@ -111,7 +111,7 @@ export function UserForm({ userId, defaultValues, centers, areas, isSelf = false
         )}
         {error && <Alert variant="destructive" className="md:col-span-2">{error}</Alert>}
         <div className="md:col-span-2">
-          <Button type="submit" disabled={pending}>{pending ? 'Guardando...' : creating ? 'Crear usuario' : 'Guardar cambios'}</Button>
+          <Button type="submit" disabled={pending} className="w-full sm:w-auto">{pending ? 'Guardando...' : creating ? 'Crear usuario' : 'Guardar cambios'}</Button>
         </div>
       </form>
     </Form>

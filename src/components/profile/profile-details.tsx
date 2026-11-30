@@ -140,13 +140,13 @@ export function ProfileDetails({ fullName, email, roleLabel, centerName, areaNam
               {editing && (
                 <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <Button type="button" variant="secondary" onClick={stopEditing} disabled={pending}>Cancelar</Button>
-                  <Button type="submit" disabled={pending}>{pending ? 'Guardando...' : 'Guardar cambios'}</Button>
+                  <Button type="submit" disabled={pending} className="w-full sm:w-auto">{pending ? 'Guardando...' : 'Guardar cambios'}</Button>
                 </div>
               )}
             </form>
           </Form>
           <p className="mt-6 border-t border-border pt-4 text-sm leading-5 text-foreground-secondary">
-            Los datos de cuenta son administrados por el sistema. Contactá a un administrador para modificarlos.
+            Acá podés cambiar tu nombre. El email, el rol, el centro y los rubros los administra un administrador desde Usuarios.
           </p>
         </CardContent>
       </Card>

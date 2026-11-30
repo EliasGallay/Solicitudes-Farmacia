@@ -90,20 +90,6 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
           <div className="flex flex-wrap gap-3 max-sm:[&>*]:flex-1">
             {active && <Link href={`/movilidad/solicitudes/nueva?vehiculo=${id.data}`} className={buttonVariants()}><Wrench />Pedir reparación</Link>}
             {isAdmin && <Link href={`/movilidad/vehiculos/${id.data}/editar`} className={buttonVariants({ variant: 'secondary' })}><Pencil />Editar</Link>}
-            {isAdmin && (
-              <form action={toggleVehicle}>
-                <input type="hidden" name="vehicle_id" value={id.data} />
-                <input type="hidden" name="active" value={String(!active)} />
-                <ConfirmSubmit
-                  variant="secondary"
-                  tone={active ? 'destructive' : 'default'}
-                  title={active ? 'Desactivar el vehículo' : 'Reactivar el vehículo'}
-                  description={active ? 'Deja de ofrecerse para solicitudes y registros nuevos; su historial se conserva. No se puede desactivar con solicitudes abiertas.' : 'Vuelve a ofrecerse para solicitudes y registros nuevos.'}
-                >
-                  {active ? 'Desactivar' : 'Reactivar'}
-                </ConfirmSubmit>
-              </form>
-            )}
           </div>
         )}
       />
@@ -128,20 +114,44 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
       )}
 
       {active && (
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Cargar en el historial</CardTitle>
-            <CardDescription>Mantenimientos de rutina o reparaciones que no necesitaron una solicitud de servicio.</CardDescription>
-          </CardHeader>
-          <CardContent><VehicleRecordForm vehicleId={id.data} /></CardContent>
-        </Card>
-      )}
-
-      <Card>
+      <Card className="mb-6">
         <CardHeader><CardTitle>Historial</CardTitle></CardHeader>
         {records.length === 0
           ? <EmptyState icon={History} title="Todavía no hay registros">Los mantenimientos y las reparaciones que se carguen van a aparecer acá.</EmptyState>
           : <CardContent><VehicleHistory vehicleId={id.data} records={records} canVoid={isAdmin} evidenceTypes={evidenceTypes} currentUserId={userId} actorName={actorName} /></CardContent>}
+      </Card>
+      )}
+
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>Cargar en el historial</CardTitle>
+          <CardDescription>Mantenimientos de rutina o reparaciones que no necesitaron una solicitud de servicio.</CardDescription>
+        </CardHeader>
+        <CardContent><VehicleRecordForm vehicleId={id.data} /></CardContent>
+      </Card>
+
+      <Card className="mt-6 border-danger/40">
+        <CardHeader>
+          <CardTitle>{active ? 'Desactivar vehículo' : 'Reactivar vehículo'}</CardTitle>
+          <CardDescription>{active ? 'Deja de ofrecerse para solicitudes y registros nuevos; su historial se conserva. No se puede desactivar con solicitudes abiertas.' : 'Vuelve a ofrecerse para solicitudes y registros nuevos.'}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isAdmin && (
+            <form action={toggleVehicle}>
+              <input type="hidden" name="vehicle_id" value={id.data} />
+              <input type="hidden" name="active" value={String(!active)} />
+              <ConfirmSubmit
+                variant={active ? 'destructive' : 'secondary'}
+                tone={active ? 'destructive' : 'default'}
+                title={active ? 'Desactivar el vehículo' : 'Reactivar el vehículo'}
+                description={active ? 'Deja de ofrecerse para solicitudes y registros nuevos; su historial se conserva. No se puede desactivar con solicitudes abiertas.' : 'Vuelve a ofrecerse para solicitudes y registros nuevos.'}
+              >
+                {active ? 'Desactivar' : 'Reactivar'}
+              </ConfirmSubmit>
+            </form>
+          )}
+
+        </CardContent>
       </Card>
     </>
   )

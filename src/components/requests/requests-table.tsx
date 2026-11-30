@@ -102,8 +102,8 @@ function RequestCards({ rows }: { rows: RequestRow[] }) {
           <li key={row.id} className={cn('rounded-lg border border-border bg-surface p-4 shadow-card', row.center && ['pl-5', centerRowTones[row.center.tone]])}>
             {row.center && <CenterBadge name={row.center.name} tone={row.center.tone} className="mb-2" />}
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-xl leading-7 font-bold text-foreground">{number}</h2>
-              <div className="flex flex-wrap justify-end gap-1"><StatusBadge status={row.status} purchase={row.purchase} /><ReceiptBadges unconfirmed={row.unconfirmed} discrepancy={row.discrepancy} /></div>
+              <h2 className="shrink-0 text-xl leading-7 font-bold whitespace-nowrap text-foreground">{number}</h2>
+              <div className="flex min-w-0 flex-wrap justify-end gap-1.5"><StatusBadge status={row.status} purchase={row.purchase} /><ReceiptBadges unconfirmed={row.unconfirmed} discrepancy={row.discrepancy} /></div>
             </div>
             {row.area && <p className="mt-2 flex items-center gap-2 text-sm leading-5 text-foreground"><Package className="size-4 shrink-0 text-foreground-secondary" aria-hidden />{row.area}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-sm leading-5 text-foreground-secondary">

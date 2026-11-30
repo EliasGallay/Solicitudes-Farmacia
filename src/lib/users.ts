@@ -52,7 +52,8 @@ export type NewUserValues = z.infer<typeof newUserSchema>
 
 // Iniciales para el avatar: primera y última palabra del nombre ('María del Carmen López' → 'ML').
 export function initials(fullName: string) {
-  const words = fullName.trim().split(/\s+/).filter(Boolean)
+  // Solo palabras con letras: "Coordinador Houssay (prueba)" da CH, no "C(".
+  const words = fullName.trim().split(/\s+/).filter((word) => /^\p{L}/u.test(word))
   if (words.length === 0) return '?'
   const letters = words.length === 1 ? [words[0][0]] : [words[0][0], words[words.length - 1][0]]
   return letters.join('').toLocaleUpperCase('es')
