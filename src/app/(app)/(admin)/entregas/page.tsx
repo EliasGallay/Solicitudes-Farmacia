@@ -1,3 +1,4 @@
+import { FiltersDisclosure } from '@/components/filter-disclosure'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
 import Link from 'next/link'
@@ -54,7 +55,9 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader title="Entregas" description="Remitos de todas las entregas registradas. Para registrar una entrega, entrá a la solicitud." />
-      <DeliveryFilters areas={multipleAreas ? areas : undefined} centers={centers.map((center) => ({ id: center.id, name: center.name, tone: centerTone(centers, center.id) }))} buscar={filters.buscar} centro={filters.centro} rubro={filters.rubro} estado={filters.estado} desde={filters.desde} hasta={filters.hasta} />
+      <FiltersDisclosure>
+              <DeliveryFilters areas={multipleAreas ? areas : undefined} centers={centers.map((center) => ({ id: center.id, name: center.name, tone: centerTone(centers, center.id) }))} buscar={filters.buscar} centro={filters.centro} rubro={filters.rubro} estado={filters.estado} desde={filters.desde} hasta={filters.hasta} />
+      </FiltersDisclosure>
       <Card>
         <ListPending><Suspense fallback={<RequestListSkeleton rows={filters.por_pagina} />}>
           <DeliveriesList filters={filters} areas={multipleAreas ? areas : undefined} centers={centers} />
@@ -126,7 +129,7 @@ async function DeliveriesList({ filters, areas, centers }: { filters: Filters; a
         <MobileList>
           {rows.map((row) => (
             <MobileListItem key={row.id} className="py-0 first:pt-0 last:pb-0">
-              <Link href={`/entregas/${row.id}`} aria-label={`Ver entrega ${formatDeliveryNumber(row.number)}`} className={cn('-mx-2 flex items-center gap-3 rounded-md py-3 pr-2 pl-4 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500', centerRowTones[row.center.tone])}>
+              <Link href={`/entregas/${row.id}`} aria-label={`Ver entrega ${formatDeliveryNumber(row.number)}`} className={cn('flex items-center gap-3 py-3 pr-2 pl-4 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500', centerRowTones[row.center.tone])}>
                 <div className="min-w-0 flex-1">
                   <CenterBadge name={row.center.name} tone={row.center.tone} className="mb-1.5" />
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

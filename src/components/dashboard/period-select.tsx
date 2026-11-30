@@ -16,7 +16,7 @@ export function PeriodSelect({ value }: { value: MetricPeriod }) {
       aria-busy={pending}
       className="flex-wrap"
     >
-      {metricPeriods.map((period) => <ToggleGroupItem key={period} value={String(period)} className="h-8 px-2.5 text-xs sm:text-sm">{metricPeriodLabels[period]}</ToggleGroupItem>)}
+      {metricPeriods.map((period) => <ToggleGroupItem key={period} value={String(period)} className="h-11 px-2.5 text-xs sm:h-8 sm:text-sm">{metricPeriodLabels[period]}</ToggleGroupItem>)}
     </ToggleGroup>
   )
 }

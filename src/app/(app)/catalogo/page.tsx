@@ -1,3 +1,4 @@
+import { FiltersDisclosure } from '@/components/filter-disclosure'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
 import Link from 'next/link'
@@ -50,7 +51,9 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         description="Consultá los productos disponibles para solicitar."
         actions={<Link href="/solicitudes/nueva" className={buttonVariants()}><Plus />Nueva solicitud</Link>}
       />
-      <CatalogFilters areas={multipleAreas ? areas ?? [] : undefined} rubro={filters.rubro} types={types} buscar={filters.buscar} tipo={filters.tipo} />
+      <FiltersDisclosure>
+              <CatalogFilters areas={multipleAreas ? areas ?? [] : undefined} rubro={filters.rubro} types={types} buscar={filters.buscar} tipo={filters.tipo} />
+      </FiltersDisclosure>
       <Card>
         <ListPending><Suspense fallback={<RequestListSkeleton rows={filters.por_pagina} />}>
           <ProductList filters={filters} areas={multipleAreas ? areas ?? [] : undefined} />

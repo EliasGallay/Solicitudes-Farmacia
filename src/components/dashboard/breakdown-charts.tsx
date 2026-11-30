@@ -40,7 +40,6 @@ export function Legend({ items }: { items: { label: string; swatch: string }[] }
 export type StackSegment = { key: string; label: string; value: number; swatch: string }
 
 export function StackedBars({ rows }: { rows: { key: string; label: string; segments: StackSegment[]; note: ReactNode }[] }) {
-  const max = Math.max(1, ...rows.map((row) => row.segments.reduce((sum, segment) => sum + segment.value, 0)))
   return (
     <ul className="flex flex-col gap-4">
       {rows.map((row) => {
@@ -53,7 +52,7 @@ export function StackedBars({ rows }: { rows: { key: string; label: string; segm
               <span className="shrink-0 text-xs text-foreground-secondary">{row.note}</span>
             </div>
             <div className="h-3 w-full rounded-full bg-surface-muted">
-              <div className="flex h-full gap-0.5 motion-safe:animate-step-fill origin-left" style={{ width: `${(total / max) * 100}%` }}>
+              <div className="flex h-full gap-0.5 motion-safe:animate-step-fill origin-left" style={{ width: '100%' }}>
                 {visible.map((segment) => (
                   <span key={segment.key} className={cn('h-full min-w-1 first:rounded-l-full last:rounded-r-full transition-opacity group-hover:opacity-90', segment.swatch)} style={{ flexGrow: segment.value }} />
                 ))}
@@ -68,7 +67,7 @@ export function StackedBars({ rows }: { rows: { key: string; label: string; segm
 }
 
 // Ranking: una sola serie, un solo color; el valor va al final de la barra.
-export function BarList({ rows, unit }: { rows: { key: string; label: string; sublabel?: string; value: number; detail?: string }[]; unit: string }) {
+export function BarList({ rows, unit, barClassName = 'bg-chart-1' }: { rows: { key: string; label: string; sublabel?: string; value: number; detail?: string }[]; unit: string; barClassName?: string }) {
   const max = Math.max(1, ...rows.map((row) => row.value))
   return (
     <ol className="flex flex-col gap-3">
@@ -76,16 +75,16 @@ export function BarList({ rows, unit }: { rows: { key: string; label: string; su
         <li key={row.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
           <span className="text-xs font-semibold text-foreground-muted tabular-nums">{index + 1}</span>
           <div className="min-w-0">
-            <p className="truncate text-sm leading-5 font-medium text-foreground">
+            <p className="line-clamp-2 text-sm leading-5 font-medium text-foreground">
               {row.label}{row.sublabel && <span className="font-normal text-foreground-muted"> · {row.sublabel}</span>}
             </p>
+            {row.detail && <p className="mt-0.5 text-xs leading-4 text-foreground-muted">{row.detail}</p>}
             <div className="mt-1 h-2 w-full">
-              <div className="h-full rounded-r-[4px] rounded-l-[2px] bg-chart-1 motion-safe:animate-step-fill origin-left" style={{ width: `${Math.max((row.value / max) * 100, 2)}%` }} />
+              <div className={cn('h-full rounded-r-[4px] rounded-l-[2px] motion-safe:animate-step-fill origin-left', barClassName)} style={{ width: `${Math.max((row.value / max) * 100, 2)}%` }} />
             </div>
           </div>
           <p className="text-right">
             <span className="block text-sm leading-5 font-bold text-foreground tabular-nums">{formatCount(row.value)}<span className="sr-only"> {unit}</span></span>
-            {row.detail && <span className="block text-xs leading-4 text-foreground-muted">{row.detail}</span>}
           </p>
         </li>
       ))}

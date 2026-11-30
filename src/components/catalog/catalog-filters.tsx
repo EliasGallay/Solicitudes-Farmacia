@@ -24,10 +24,10 @@ export function CatalogFilters({ areas, rubro, types, buscar, tipo }: { areas?: 
         <FilterSearch id="catalogo-buscar" placeholder="Buscar por nombre o presentación..." value={search.value} onChange={search.setValue} />
       </FilterField>
       {areas && (
-        <FilterField id="catalogo-rubro" label="Rubro">
+        <FilterField id="catalogo-rubro" label="Rubro" className="col-span-full sm:col-span-1">
           {/* Cambiar de rubro limpia el tipo: los tipos dependen del rubro. */}
           <Select value={rubro ?? ALL} onValueChange={(value) => setFilters({ rubro: value === ALL ? undefined : value, tipo: undefined })}>
-            <SelectTrigger id="catalogo-rubro"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="catalogo-rubro" className="w-full min-w-0"><SelectValue className="truncate" /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>Todos los rubros</SelectItem>
               {areas.map((area) => <SelectItem key={area.key} value={area.key}>{area.name}</SelectItem>)}
@@ -35,9 +35,9 @@ export function CatalogFilters({ areas, rubro, types, buscar, tipo }: { areas?: 
           </Select>
         </FilterField>
       )}
-      <FilterField id="catalogo-tipo" label="Tipo">
+      <FilterField id="catalogo-tipo" label="Tipo" className="col-span-full sm:col-span-1">
         <Select value={tipo ?? ALL} disabled={types.length === 0} onValueChange={(value) => setFilters({ tipo: value === ALL ? undefined : value })}>
-          <SelectTrigger id="catalogo-tipo"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="catalogo-tipo" className="w-full min-w-0"><SelectValue className="truncate" /></SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>{types.length === 0 && areas ? 'Elegí un rubro' : 'Todos los tipos'}</SelectItem>
             {types.map((type) => <SelectItem key={type.key} value={type.key}>{type.label}</SelectItem>)}

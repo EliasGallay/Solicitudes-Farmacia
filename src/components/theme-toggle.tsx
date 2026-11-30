@@ -27,7 +27,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         <Moon className="size-4 shrink-0" aria-hidden />
         Modo oscuro
       </span>
-      <span aria-hidden className="flex h-6 w-11 shrink-0 items-center rounded-full border border-sidebar-muted/30 bg-sidebar-hover p-0.5">
+      <span aria-hidden className={cn('flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors', dark ? 'bg-primary-600' : 'bg-sidebar-muted/40')}>
         <span data-dark={dark} className={cn('theme-switch-thumb flex size-5 items-center justify-center rounded-full bg-sidebar-foreground text-sidebar')}>
           {dark ? <Moon className="size-3" /> : <Sun className="size-3" />}
         </span>

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { BackButton } from '@/components/back-button'
 import { notFound } from 'next/navigation'
 import { z } from 'zod'
 import { CopyValue } from '@/components/copy-value'
@@ -165,7 +165,7 @@ export default async function StaffProfilePage({
         {missing ? (
           <span className="flex items-center gap-2 text-foreground-muted">
             Sin cargar
-            <Link href={`${PATH}/${id.data}?editar=1`} className="text-xs font-semibold text-primary-700 underline-offset-4 hover:underline">Agregar</Link>
+            <Link href={`${PATH}/${id.data}?editar=1`} className="-my-2 inline-flex items-center py-2 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline">Agregar</Link>
           </span>
         ) : value}
       </dd>
@@ -182,10 +182,7 @@ export default async function StaffProfilePage({
 
   return (
     <div className="grid gap-6">
-      <Link href={PATH} className="inline-flex w-fit items-center gap-1 text-sm font-medium text-foreground-secondary hover:text-foreground">
-        <ArrowLeft className="size-4" aria-hidden />
-        Gestión de personal
-      </Link>
+      <BackButton fallback={PATH} />
 
       <PageHeader
         title={fullName}

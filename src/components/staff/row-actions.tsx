@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button'
 
 const PATH = '/personal'
 
-export function RowActions({ member }: { member: { id: string; firstName: string; lastName: string; active: boolean } }) {
+export function RowActions({ member, compact = false }: { member: { id: string; firstName: string; lastName: string; active: boolean }; compact?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const menuId = `row-menu-${uid}`
   const anchor = `--row-anchor-${uid}`
@@ -33,14 +33,14 @@ export function RowActions({ member }: { member: { id: string; firstName: string
     <>
       {/* Ojo y ⋯ en un mismo grupo, con la misma altura y alineados a la derecha de la celda. */}
       <span className="inline-flex items-center justify-end gap-1">
-      <Link
+      {!compact && <Link
         href={`${PATH}/${member.id}`}
         aria-label={`Ver ficha de ${name}`}
         title="Ver ficha"
         className="inline-flex size-9 items-center justify-center rounded-md text-foreground-secondary hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <Eye className="size-4" aria-hidden />
-      </Link>
+      </Link>}
 
       <button
         type="button"

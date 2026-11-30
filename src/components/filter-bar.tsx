@@ -41,5 +41,5 @@ export function FilterSearch({ id, placeholder, value, onChange, ariaLabel, clas
 
 // Último elemento de la barra: alineado con los controles, ocupa su propia columna.
 export function ClearFiltersButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
-  return <Button variant="secondary" className="w-full" disabled={disabled} onClick={onClick}><FilterX />Limpiar filtros</Button>
+  return <Button variant="secondary" className="col-span-full w-full sm:col-span-1 sm:w-auto" disabled={disabled} onClick={onClick}><FilterX />Limpiar filtros</Button>
 }

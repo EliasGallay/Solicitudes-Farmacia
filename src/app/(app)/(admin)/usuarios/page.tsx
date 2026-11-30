@@ -1,3 +1,4 @@
+import { FiltersDisclosure } from '@/components/filter-disclosure'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
 import Link from 'next/link'
@@ -54,7 +55,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         actions={<Link href="/usuarios/nuevo" className={buttonVariants()}><Plus />Nuevo usuario</Link>}
       />
       {feedbackMessage(params.error) && <div className="-mt-4 mb-6"><FormError>{feedbackMessage(params.error)}</FormError></div>}
-      <UserFilters centers={centers} buscar={filters.buscar} rol={filters.rol} centro={filters.centro} estado={filters.estado} />
+      <FiltersDisclosure>
+              <UserFilters centers={centers} buscar={filters.buscar} rol={filters.rol} centro={filters.centro} estado={filters.estado} />
+      </FiltersDisclosure>
       <Card>
         <ListPending><Suspense fallback={<RequestListSkeleton rows={filters.por_pagina} />}>
           <UsersList filters={filters} />

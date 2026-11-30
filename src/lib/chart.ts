@@ -18,9 +18,11 @@ export function axisLabelIndexes(length: number, max: number) {
 }
 
 // Números compactos para ejes y valores: 950, 1,2 mil, 12 mil.
-const compact = new Intl.NumberFormat('es-AR', { notation: 'compact', maximumFractionDigits: 1 })
+const decimal = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })
 const plain = new Intl.NumberFormat('es-AR')
 
 export function formatCount(value: number) {
-  return value >= 1000 ? compact.format(value) : plain.format(value)
+  if (value >= 1_000_000) return `${decimal.format(value / 1_000_000)} millones`
+  if (value >= 1000) return `${decimal.format(value / 1000)} mil`
+  return plain.format(value)
 }

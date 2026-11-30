@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 
 const passwordFormSchema = z.object({
   password: z.string().min(8, 'Usá al menos 8 caracteres'),
@@ -48,8 +48,8 @@ export function PasswordForm({ action, embedded = false, onDone }: PasswordFormP
   }
 
   const fields = <>
-    <FormField control={form.control} name="password" render={({ field }) => <FormItem><FormLabel htmlFor={`${id}-password`}>Nueva contraseña</FormLabel><FormControl><Input id={`${id}-password`} type="password" minLength={8} autoComplete="new-password" disabled={embedded && pending} {...field} /></FormControl><FormMessage /></FormItem>} />
-    <FormField control={form.control} name="confirmation" render={({ field }) => <FormItem><FormLabel htmlFor={`${id}-confirmation`}>Repetir contraseña</FormLabel><FormControl><Input id={`${id}-confirmation`} type="password" minLength={8} autoComplete="new-password" disabled={embedded && pending} {...field} /></FormControl><FormMessage /></FormItem>} />
+    <FormField control={form.control} name="password" render={({ field }) => <FormItem><FormLabel htmlFor={`${id}-password`}>Nueva contraseña</FormLabel><FormControl><PasswordInput id={`${id}-password`} minLength={8} autoComplete="new-password" disabled={embedded && pending} {...field} /></FormControl><FormMessage /></FormItem>} />
+    <FormField control={form.control} name="confirmation" render={({ field }) => <FormItem><FormLabel htmlFor={`${id}-confirmation`}>Repetir contraseña</FormLabel><FormControl><PasswordInput id={`${id}-confirmation`} minLength={8} autoComplete="new-password" disabled={embedded && pending} {...field} /></FormControl><FormMessage /></FormItem>} />
   </>
 
   if (!embedded) {

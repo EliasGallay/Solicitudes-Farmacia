@@ -75,10 +75,10 @@ export function AdminMetricsView({ metrics, period }: { metrics: AdminMetrics; p
 
   return (
     <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:col-span-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:col-span-3 xl:grid-cols-4">
         <StatTile icon={ClipboardList} label="Solicitudes recibidas" value={formatCount(kpis.requests)} detail={`${formatCount(kpis.units_requested)} unidades pedidas`} trend={requestsTrend} delta={{ value: relativeChange(kpis.requests, kpis.requests_prev), unit: '%', better: 'up', comparedTo }} />
         <StatTile icon={Truck} label="Entregas realizadas" value={formatCount(kpis.deliveries)} detail="Remitos activos (sin anulados)" trend={deliveriesTrend} delta={{ value: relativeChange(kpis.deliveries, kpis.deliveries_prev), unit: '%', better: 'up', comparedTo }} />
-        <StatTile icon={PackageCheck} label="Unidades entregadas" value={fillRate === null ? '—' : `${fillRate} %`} detail={`${formatCount(kpis.units_delivered)} de ${formatCount(kpis.units_requested)} pedidas en el período`} delta={{ value: fillRate !== null && fillRatePrev !== null ? fillRate - fillRatePrev : null, unit: 'pp', better: 'up', comparedTo }} />
+        <StatTile icon={PackageCheck} label="Porcentaje entregado" value={fillRate === null ? '—' : `${fillRate} %`} detail={`${formatCount(kpis.units_delivered)} de ${formatCount(kpis.units_requested)} pedidas en el período`} delta={{ value: fillRate !== null && fillRatePrev !== null ? fillRate - fillRatePrev : null, unit: 'pp', better: 'up', comparedTo }} />
         <StatTile icon={CalendarClock} label="Tiempo hasta la primera entrega" value={formatHours(kpis.first_delivery_hours)} detail="Mediana desde que se crea la solicitud" delta={{ value: firstDeliveryChange, unit: '%', better: 'down', comparedTo }} />
       </div>
 
@@ -199,7 +199,7 @@ export function AdminMetricsView({ metrics, period }: { metrics: AdminMetrics; p
             <p className="mt-1.5 text-xs leading-4 text-foreground-muted">{formatCount(metrics.receipts.lines)} líneas confirmadas por los centros.</p>
           </div>
 
-          <dl className="grid grid-cols-3 gap-2 rounded-md bg-surface-muted p-3 text-center">
+          <dl className="grid grid-cols-3 items-start gap-2 rounded-md bg-surface-muted p-3 text-center">
             <QualityStat label="Con diferencia" value={metrics.receipts.with_difference} />
             <QualityStat label="Producto equivocado" value={metrics.receipts.wrong_product} />
             <QualityStat label="Remitos anulados" value={metrics.receipts.voided_deliveries} />
@@ -208,7 +208,7 @@ export function AdminMetricsView({ metrics, period }: { metrics: AdminMetrics; p
           <div>
             <p className="mb-3 text-sm leading-5 font-semibold text-foreground">Unidades cerradas sin entregar <span className="font-normal text-foreground-muted">· {formatCount(closedUnits)}</span></p>
             {metrics.closures.length > 0
-              ? <BarList unit="unidades" rows={metrics.closures.map((closure) => ({ key: closure.reason, label: closureReasonLabels[closure.reason] ?? closure.reason, value: closure.units }))} />
+              ? <BarList unit="unidades" barClassName="bg-warning" rows={metrics.closures.map((closure) => ({ key: closure.reason, label: closureReasonLabels[closure.reason] ?? closure.reason, value: closure.units }))} />
               : <p className="text-sm leading-5 text-foreground-muted">No hubo cierres en el período.</p>}
           </div>
         </CardContent>
