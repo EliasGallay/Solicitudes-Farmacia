@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { withFeedback } from '../lib/feedback'
 import { requireRole } from '../lib/session'
 import { createSupabaseAdminClient } from '../lib/supabase/admin'
-import { newUserSchema, passwordSchema, userSchema, type NewUserValues, type UserValues } from '../lib/users'
+import { isCenterRole, newUserSchema, passwordSchema, userSchema, type NewUserValues, type UserValues } from '../lib/users'
 
 // Gestión de usuarios (/usuarios). Reparto de responsabilidades:
 // - perfil, rol, centro y rubros: RPCs admin_* con el cliente de la sesión (la base valida que
@@ -38,8 +38,8 @@ function profileArgs(userId: string, values: UserValues) {
     target_user_id: userId,
     new_full_name: values.full_name,
     new_role: values.role,
-    new_health_center_id: values.role === 'requester' ? values.health_center_id : null,
-    new_areas: values.role === 'requester' ? values.areas : [],
+    new_health_center_id: isCenterRole(values.role) ? values.health_center_id : null,
+    new_areas: isCenterRole(values.role) ? values.areas : [],
   }
 }
 

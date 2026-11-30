@@ -12,12 +12,14 @@ import { RequestStepper } from '@/components/requests/request-stepper'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { getAreas, getProductTypes, selectedArea, type Area } from '@/lib/areas'
+import { FreeRequestForm } from '@/components/free-requests/free-request-form'
+import { FreeRequestSent } from '@/components/free-requests/free-request-sent'
 import { applySearch, keyParamSchema, pageParamSchema, pageRange, pageSizeParamSchema, searchParamSchema, searchTerms } from '@/lib/filters'
 import { productTypeLabel, type ProductTypeRelation } from '@/lib/product-types'
 import { formatDateTime, formatRequestNumber } from '@/lib/requests'
 import { requireSession } from '@/lib/session'
 
-export default async function NewRequestPage({ searchParams }: { searchParams: Promise<{ enviada?: string; rubro?: string; buscar?: string; tipo?: string; page?: string; por_pagina?: string }> }) {
+export default async function NewRequestPage({ searchParams }: { searchParams: Promise<{ enviada?: string; rubro?: string; buscar?: string; tipo?: string; page?: string; por_pagina?: string; modo?: string; error?: string; libre_enviado?: string }> }) {
   const session = await requireSession()
   // Compras no hace solicitudes: solo ve las que tienen requerimiento de compra.
   if (session.role === 'purchasing') redirect('/solicitudes')
@@ -28,20 +30,34 @@ export default async function NewRequestPage({ searchParams }: { searchParams: P
   const tipo = keyParamSchema.parse(params.tipo)
   const page = pageParamSchema.parse(params.page)
   const pageSize = pageSizeParamSchema.parse(params.por_pagina)
+  // Coordinador: el mismo punto de entrada ofrece pedido con catálogo o pedido libre (sin catálogo).
+  const libre = session.role === 'coordinator' && params.modo === 'libre'
+  const libreSent = z.string().uuid().safeParse(params.libre_enviado)
+  // Mismo criterio que ProductSelection: si se muestra el cartel de rubros, el stepper tiene un paso más.
+  const withArea = session.role === 'coordinator' || ((await getAreas())?.length ?? 0) > 1
 
   return (
     <>
       <PageHeader title="Nueva solicitud" description="Seleccioná los productos y las cantidades que necesitás." />
-      {sentId.success ? (
+      {libre ? (
+        libreSent.success ? (
+          <>
+            <RequestStepper current={4} free />
+            <FreeRequestSent id={libreSent.data} />
+          </>
+        ) : (
+          <FreeRequestForm back="/solicitudes/nueva?modo=libre" error={params.error} stepper />
+        )
+      ) : sentId.success ? (
         <>
-          <RequestStepper current={3} />
+          <RequestStepper current={withArea ? 4 : 3} withArea={withArea} />
           <Suspense fallback={<RequestSentSkeleton />}>
             <RequestSent id={sentId.data} />
           </Suspense>
         </>
       ) : (
         <Suspense fallback={<ProductSelectionSkeleton />}>
-          <ProductSelection rubro={rubro} buscar={buscar} tipo={tipo} page={page} pageSize={pageSize} isAdmin={session.role === 'admin'} />
+          <ProductSelection rubro={rubro} buscar={buscar} tipo={tipo} page={page} pageSize={pageSize} isAdmin={session.role === 'admin'} isCoordinator={session.role === 'coordinator'} withAreaStep={withArea} />
         </Suspense>
       )}
     </>
@@ -51,13 +67,14 @@ export default async function NewRequestPage({ searchParams }: { searchParams: P
 // Búsqueda y paginación se resuelven en la base; el total general permite distinguir
 // "sin resultados" de "sin productos". El catálogo se limita al rubro de la solicitud:
 // con un solo rubro se usa ese; con varios, primero se elige (?rubro=).
-async function ProductSelection({ rubro, buscar, tipo, page, pageSize, isAdmin }: { rubro?: string; buscar?: string; tipo?: string; page: number; pageSize: number; isAdmin: boolean }) {
+async function ProductSelection({ rubro, buscar, tipo, page, pageSize, isAdmin, isCoordinator, withAreaStep }: { rubro?: string; buscar?: string; tipo?: string; page: number; pageSize: number; isAdmin: boolean; isCoordinator: boolean; withAreaStep: boolean }) {
   const { supabase } = await requireSession()
   const [areas, types] = await Promise.all([getAreas(), getProductTypes()])
   if (!areas || !types) return <Card><ErrorState title="No pudimos cargar los productos" /></Card>
   if (areas.length === 0) return <Card><EmptyState icon={FileQuestion} title="No tenés rubros habilitados">Pedile al administrador que te asigne un rubro para poder hacer solicitudes.</EmptyState></Card>
-  const area = areas.length === 1 ? areas[0] : selectedArea(areas, rubro)
-  if (!area) return <AreaPicker areas={areas} />
+  // El coordinador siempre elige en el cartel (también con un solo rubro), porque ahí está la opción de pedido libre.
+  const area = areas.length === 1 && !isCoordinator ? areas[0] : selectedArea(areas, rubro)
+  if (!area) return <AreaPicker areas={areas} freeRequest={isCoordinator} />
 
   let query = supabase.from('products').select('id, name, presentation, type:product_types(label)', { count: 'exact' }).eq('active', true).eq('area', area.key)
   if (tipo) query = query.eq('product_type', tipo)
@@ -77,14 +94,14 @@ async function ProductSelection({ rubro, buscar, tipo, page, pageSize, isAdmin }
   const products = (productsResult.data ?? []).map((product) => ({ id: product.id as string, name: product.name as string, presentation: product.presentation as string, typeLabel: productTypeLabel(product.type as ProductTypeRelation) }))
   const areaTypes = types.filter((type) => type.area === area.key && type.active)
   // key: al cambiar de rubro la selección empieza de cero (una solicitud no mezcla rubros).
-  return <NewRequestWizard key={area.key} area={area} canChangeArea={areas.length > 1} types={areaTypes} products={products} total={totalResult.count ?? 0} matching={productsResult.count ?? 0} page={page} pageSize={pageSize} buscar={buscar} tipo={tipo} centers={isAdmin ? (centersResult.data ?? []) as { id: string; name: string }[] : undefined} />
+  return <NewRequestWizard key={area.key} area={area} canChangeArea={areas.length > 1} withAreaStep={withAreaStep} types={areaTypes} products={products} total={totalResult.count ?? 0} matching={productsResult.count ?? 0} page={page} pageSize={pageSize} buscar={buscar} tipo={tipo} centers={isAdmin ? (centersResult.data ?? []) as { id: string; name: string }[] : undefined} />
 }
 
 // Paso previo al wizard para quien tiene más de un rubro.
-function AreaPicker({ areas }: { areas: Area[] }) {
+function AreaPicker({ areas, freeRequest }: { areas: Area[]; freeRequest: boolean }) {
   return (
     <>
-      <RequestStepper current={1} />
+      <RequestStepper current={1} withArea />
       <Card className="mx-auto max-w-xl motion-safe:animate-enter-from-below">
         <CardHeader>
           <CardTitle>Elegí el rubro</CardTitle>
@@ -92,6 +109,14 @@ function AreaPicker({ areas }: { areas: Area[] }) {
         </CardHeader>
         <CardContent>
           <ul className="flex flex-col gap-2">
+            {freeRequest && (
+              <li>
+                <Link href="/solicitudes/nueva?modo=libre" className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border px-4 py-3 text-sm font-semibold text-foreground hover:border-primary-500 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                  <span className="flex flex-col">Compras generales<span className="text-xs font-normal text-foreground-secondary">Lo que no es de farmacia, librería ni laboratorio, escrito a mano</span></span>
+                  <ChevronRight className="size-5 shrink-0 text-foreground-muted" aria-hidden />
+                </Link>
+              </li>
+            )}
             {areas.map((area) => (
               <li key={area.key}>
                 <Link href={`/solicitudes/nueva?rubro=${area.key}`} className="flex items-center justify-between gap-3 rounded-md border border-border px-4 py-3 text-sm font-semibold text-foreground hover:border-primary-500 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">

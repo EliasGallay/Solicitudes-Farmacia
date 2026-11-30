@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { editUserFormSchema, generateTemporaryPassword, newUserSchema, roleLabels, userRoles, type NewUserValues } from '@/lib/users'
+import { isCenterRole, editUserFormSchema, generateTemporaryPassword, newUserSchema, roleLabels, userRoles, type NewUserValues } from '@/lib/users'
 
 type Option = { id: string; name: string }
 type AreaOption = { key: string; name: string }
@@ -57,11 +57,11 @@ export function UserForm({ userId, defaultValues, centers, areas, isSelf = false
               <SelectTrigger aria-label="Rol"><SelectValue /></SelectTrigger>
               <SelectContent>{userRoles.map((value) => <SelectItem key={value} value={value}>{roleLabels[value]}</SelectItem>)}</SelectContent>
             </Select>
-            <FormDescription>{isSelf ? 'No podés cambiar tu propio rol.' : role === 'admin' ? 'Administra todo el sistema: todos los rubros y centros.' : role === 'purchasing' ? 'Ve las solicitudes con requerimiento de compra de todos los centros y comenta en su historial.' : 'Hace solicitudes para su centro, en los rubros habilitados.'}</FormDescription>
+            <FormDescription>{isSelf ? 'No podés cambiar tu propio rol.' : role === 'admin' ? 'Administra todo el sistema: todos los rubros y centros.' : role === 'purchasing' ? 'Ve las solicitudes con requerimiento de compra de todos los centros y comenta en su historial.' : (role === 'coordinator' ? 'Hace solicitudes para su centro, en los rubros habilitados, y pedidos libres (sin catálogo).' : 'Hace solicitudes para su centro, en los rubros habilitados.')}</FormDescription>
             <FormMessage />
           </FormItem>
         )} />
-        {role === 'requester' && (
+        {isCenterRole(role) && (
           <FormField control={form.control} name="health_center_id" render={({ field }) => (
             <FormItem>
               <FormLabel>Centro de salud</FormLabel>
@@ -73,7 +73,7 @@ export function UserForm({ userId, defaultValues, centers, areas, isSelf = false
             </FormItem>
           )} />
         )}
-        {role === 'requester' && (
+        {isCenterRole(role) && (
           <FormField control={form.control} name="areas" render={({ field }) => (
             <FormItem className="md:col-span-2">
               <fieldset className="space-y-2">

@@ -6,7 +6,8 @@ import { relationOne } from './requests'
 import { createSupabaseServerClient } from './supabase/server'
 
 // purchasing (Compras): sin centro ni rubros; ve las solicitudes con requerimiento de compra y comenta.
-export type AppRole = 'admin' | 'requester' | 'purchasing'
+// coordinator (Coordinador de centro): centro y rubros como el solicitante, más pedidos libres de su centro.
+export type AppRole = 'admin' | 'requester' | 'coordinator' | 'purchasing'
 
 // Clave de public.areas ('pharmacy', 'cleaning', ...). Los rubros son datos: no hay lista fija en el código.
 export type AreaKey = string
@@ -37,7 +38,7 @@ export const getSession = cache(async () => {
     fullName: (profile?.full_name as string | undefined) ?? user.email ?? '',
     role,
     // Rubros de insumos asignados al solicitante. Vacío para el admin, que accede a todos por su rol.
-    areas: role === 'requester' ? assigned.areas : [],
+    areas: role === 'requester' || role === 'coordinator' ? assigned.areas : [],
     // Acceso al módulo Movilidad: el admin siempre; el solicitante, con el rubro 'fleet'.
     fleetAccess: role === 'admin' || (role === 'requester' && assigned.fleetAccess),
     healthCenterId: (profile?.health_center_id as string | null | undefined) ?? null,

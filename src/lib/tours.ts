@@ -43,7 +43,7 @@ export const screenTours: ScreenTour[] = [
       },
       { target: 'home-recent', title: 'Últimas solicitudes', description: 'Las cinco más recientes con su estado. Tocá una para ver el detalle, las entregas y el historial.' },
       { target: 'home-pending', title: 'Productos pendientes de recibir', description: 'Lo que todavía falta que te entreguen, producto por producto, con la solicitud a la que pertenece.' },
-      { target: 'nav-pending-receipts', title: 'Por confirmar', description: 'Acceso directo a las solicitudes con entregas que tenés que confirmar. El número indica cuántas hay.', optional: true },
+      { target: 'nav-pending-receipts', title: 'Por recibir', description: 'Acceso directo a las solicitudes con entregas que tenés que confirmar. El número indica cuántas hay.', optional: true },
     ],
   },
   {

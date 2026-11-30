@@ -92,6 +92,7 @@ export function summarizeItems(items: ItemQuantitiesRow[]) {
 // Solicitudes visibles con alguna línea entregada sin confirmar (RLS limita al centro y rubros de quien
 // consulta). Ante un error, 0: el indicador del sidebar no bloquea el shell.
 export async function countPendingReceipts(supabase: SupabaseClient) {
-  const { count, error } = await supabase.from('requests').select('id', { count: 'exact', head: true }).gt('receipt_unconfirmed_count', 0)
+  // Misma fuente que el listado de Solicitudes (incluye pedidos de compras generales): solicitudes_unificadas.
+  const { count, error } = await supabase.from('solicitudes_unificadas').select('id', { count: 'exact', head: true }).gt('receipt_unconfirmed_count', 0)
   return error ? 0 : (count ?? 0)
 }

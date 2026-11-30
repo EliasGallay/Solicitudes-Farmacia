@@ -5,7 +5,10 @@ import { getSession, type AreaKey } from './session'
 export type Area = { key: AreaKey; name: string; active: boolean }
 
 // Rubros de insumos ('supplies'); Movilidad es 'fleet' y no usa catálogo ni solicitudes por ítems.
-export type AreaKind = 'supplies' | 'fleet'
+export type AreaKind = 'supplies' | 'fleet' | 'free'
+
+// Rubro de compras generales (kind 'free', supabase/migrations/202611300008_compras_generales_rubro.sql): sus solicitudes son pedidos libres.
+export const FREE_AREA_KEY = 'compras_generales'
 
 // Nombre para mostrar; un rubro inactivo (fuera de getAreas) se muestra por su clave.
 export function areaName(areas: Area[], key: AreaKey) {
@@ -21,13 +24,15 @@ export function selectedArea(areas: Area[], key: AreaKey | undefined) {
 
 // Rubros visibles para el usuario (RLS): todos para el admin, los asignados para el solicitante.
 // Por defecto solo los activos; `includeInactive` es para la gestión del admin. Por defecto solo los
-// de insumos; `includeFleet` suma Movilidad (asignación de rubros a usuarios y perfil).
-export const getAreas = cache(async (includeInactive = false, includeFleet = false): Promise<Area[] | null> => {
+// de insumos; `includeFleet` suma Movilidad (asignación de rubros a usuarios y perfil); `includeFree` suma
+// compras generales (listados y filtros de solicitudes: no es un rubro de catálogo).
+export const getAreas = cache(async (includeInactive = false, includeFleet = false, includeFree = false): Promise<Area[] | null> => {
   const session = await getSession()
   if (!session) return []
+  const kinds = ['supplies', ...(includeFleet ? ['fleet'] : []), ...(includeFree ? ['free'] : [])]
   let query = session.supabase.from('areas').select('key, name, active')
   if (!includeInactive) query = query.eq('active', true)
-  if (!includeFleet) query = query.eq('kind', 'supplies')
+  query = query.in('kind', kinds)
   const { data, error } = await query.order('name')
   if (error) console.error('Error al cargar rubros', error)
   return error ? null : (data ?? []) as Area[]

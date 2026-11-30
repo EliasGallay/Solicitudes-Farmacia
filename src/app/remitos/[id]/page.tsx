@@ -9,6 +9,7 @@ import { getCenters } from '@/lib/centers'
 import { getDelivery } from '@/lib/deliveries'
 import { formatDateTime, formatDeliveryNumber, formatRequestNumber } from '@/lib/requests'
 import { requireRole } from '@/lib/session'
+import { FreeDeliveryNote } from '@/components/free-requests/free-delivery-note'
 
 export const metadata: Metadata = { title: 'Remito — Solicitudes de Insumos' }
 
@@ -18,6 +19,12 @@ export default async function DeliveryNotePage({ params }: { params: Promise<{ i
   const { supabase } = await requireRole('admin')
   const id = z.string().uuid().safeParse((await params).id)
   const delivery = id.success ? await getDelivery(supabase, id.data).catch(() => null) : null
+
+  // Entregas de compras generales: mismo remito, con sus datos (src/components/free-requests/free-delivery-note.tsx).
+  if (!delivery && id.success) {
+    const freeNote = await FreeDeliveryNote({ id: id.data })
+    if (freeNote) return freeNote
+  }
 
   if (!delivery) {
     return (
