@@ -2,15 +2,20 @@ import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // `short`: label visible debajo de sm, donde los tres pasos comparten ~290px.
-const steps = [
+const baseSteps = [
   { label: 'Seleccionar productos', short: 'Productos' },
   { label: 'Revisar y confirmar', short: 'Revisión' },
   { label: 'Solicitud enviada', short: 'Enviada' },
 ]
+// Paso previo, solo cuando se muestra el cartel de rubros (más de un rubro, o coordinador).
+const areaStep = { label: 'Elegir rubro', short: 'Rubro' }
+// Compras generales (pedido de compra general): mismo recorrido, con el paso de escribir en lugar de productos.
+const freeSteps = [areaStep, { label: 'Escribir el pedido', short: 'Pedido' }, { label: 'Revisar y confirmar', short: 'Revisión' }, { label: 'Solicitud enviada', short: 'Enviada' }]
 
 // El stepper se monta de nuevo en cada paso: las animaciones de entrada marcan solo la
 // transición recién ocurrida (línea hacia el paso actual, paso actual y paso recién completado).
-export function RequestStepper({ current }: { current: 1 | 2 | 3 }) {
+export function RequestStepper({ current, withArea = false, free = false }: { current: number; withArea?: boolean; free?: boolean }) {
+  const steps = free ? freeSteps : withArea ? [areaStep, ...baseSteps] : baseSteps
   return (
     <ol data-workflow="stepper" aria-label="Pasos de la solicitud" className="mb-6 flex items-start justify-center sm:mb-8">
       {steps.map(({ label, short }, index) => {

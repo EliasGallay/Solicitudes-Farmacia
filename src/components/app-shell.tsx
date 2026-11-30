@@ -1,3 +1,4 @@
+import { isCenterRole } from '@/lib/users'
 import type { ReactNode } from 'react'
 import { countUnreadNotifications } from '@/lib/notifications'
 import { countPendingReceipts } from '@/lib/requests'
@@ -15,7 +16,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
   const user = { role: session?.role ?? null, fullName: session?.fullName ?? '', centerName: session?.centerName ?? null, access }
   const [unreadCount, pendingReceipts] = await Promise.all([
     session?.role ? countUnreadNotifications(session.supabase) : 0,
-    session?.role === 'requester' && access.supplies ? countPendingReceipts(session.supabase) : undefined,
+    isCenterRole(session?.role) && access.supplies ? countPendingReceipts(session.supabase) : undefined,
   ])
   return <ShellFrame user={{ ...user, pendingReceipts }} unreadCount={unreadCount}>{children}</ShellFrame>
 }

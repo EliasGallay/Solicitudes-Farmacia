@@ -161,6 +161,26 @@ const messages = {
   'archivo-ya-borrado': 'El archivo ya estaba borrado.',
   'sin-permiso-archivo': 'Solo quien subió el archivo o el administrador pueden borrarlo.',
   'tipo-documento-invalido': 'Elegí el tipo de documento; si es «Otro», escribí cuál (hasta 60 caracteres).',
+  // Pedido libre (src/lib/free-requests.ts).
+  'pedido-libre-creado': 'Pedido de compra general enviado.',
+  'pedido-libre-entrega-registrada': 'Entrega registrada.',
+  'pedido-libre-recepcion-confirmada': 'Recepción confirmada.',
+  'pedido-libre-entrega-anulada': 'Entrega anulada. Queda en el historial.',
+  'pedido-libre-cerrado-ok': 'Pedido cerrado. Lo pendiente quedó cerrado con el motivo indicado.',
+  'pedido-libre-remito-adjuntado': 'Remito firmado adjuntado.',
+  'pedido-libre-observacion-agregada': 'Observación agregada.',
+  'pedido-libre-sin-permiso': 'No tenés permiso para hacer esta operación.',
+  'pedido-libre-datos-invalidos': 'Revisá los datos del pedido: cada línea necesita un texto de hasta 300 caracteres.',
+  'pedido-libre-cantidad-invalida': 'Revisá las cantidades: tienen que ser números mayores que cero.',
+  'pedido-libre-sobreentrega': 'La cantidad supera lo pendiente de esa línea. Revisá las cantidades.',
+  'pedido-libre-sin-pendiente': 'Esa línea ya no tiene nada pendiente.',
+  'pedido-libre-entrega-vacia': 'Elegí al menos una línea para entregar.',
+  'pedido-libre-no-encontrado': 'No encontramos ese pedido. Puede que ya no esté disponible.',
+  'pedido-libre-cerrado': 'El pedido ya está cerrado.',
+  'pedido-libre-motivo-requerido': 'Escribí el motivo.',
+  'pedido-libre-entrega-ya-anulada': 'Esa entrega ya estaba anulada.',
+  'pedido-libre-ya-confirmado': 'Esta entrega ya tiene recepción confirmada; no se puede anular.',
+  'pedido-libre-recepcion-invalida': 'Revisá la recepción: confirmá todas las líneas con cantidades válidas.',
 } as const
 
 export type FeedbackCode = keyof typeof messages

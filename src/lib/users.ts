@@ -4,13 +4,18 @@ import type { AppRole } from './session'
 // Validación compartida por el formulario de usuarios (cliente) y las server actions.
 // La base repite las reglas de rol, centro y rubros en admin_save_user.
 
-export const userRoles = ['requester', 'purchasing', 'admin'] as const satisfies readonly AppRole[]
+export const userRoles = ['requester', 'coordinator', 'purchasing', 'admin'] as const satisfies readonly AppRole[]
 
 export const roleLabels: Record<AppRole, string> = {
   admin: 'Administrador',
   requester: 'Solicitante',
+  coordinator: 'Coordinador de centro',
   purchasing: 'Compras',
 }
+
+// Roles que tienen centro y rubros (requester_center_required en la base).
+export const centerRoles = ['requester', 'coordinator'] as const satisfies readonly AppRole[]
+export const isCenterRole = (role: AppRole | null | undefined): role is (typeof centerRoles)[number] => role === 'requester' || role === 'coordinator'
 
 export const PASSWORD_MIN_LENGTH = 8
 
@@ -26,9 +31,9 @@ const userFields = z.object({
   areas: z.array(z.string()),
 })
 
-// El solicitante necesita centro y al menos un rubro; el admin y Compras no usan ninguno de los dos.
+// El solicitante y el coordinador necesitan centro y al menos un rubro; el admin y Compras no usan ninguno de los dos.
 function requesterRules(values: z.infer<typeof userFields>, ctx: z.RefinementCtx) {
-  if (values.role !== 'requester') return
+  if (!(centerRoles as readonly string[]).includes(values.role)) return
   if (!z.string().uuid().safeParse(values.health_center_id).success) ctx.addIssue({ code: 'custom', path: ['health_center_id'], message: 'Seleccioná el centro de salud' })
   if (values.areas.length === 0) ctx.addIssue({ code: 'custom', path: ['areas'], message: 'Seleccioná al menos un rubro' })
 }

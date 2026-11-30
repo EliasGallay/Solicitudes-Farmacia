@@ -1,5 +1,6 @@
 'use server'
 
+import { isCenterRole } from '@/lib/users'
 import { revalidatePath } from 'next/cache'
 import { redirectAfterAction } from '@/lib/redirect'
 import { z } from 'zod'
@@ -155,7 +156,7 @@ export async function confirmReceipt(requestId: string, lines: { delivery_item_i
   if (!parsed.success) return { error: feedbackMessage(parsed.error.issues[0]?.path.includes('comment') ? 'gestion-nota-larga' : 'recepcion-vacia')! }
 
   const { supabase, role } = await requireSession()
-  if (role !== 'requester') return { error: feedbackMessage('gestion-datos-invalidos')! }
+  if (!isCenterRole(role)) return { error: feedbackMessage('gestion-datos-invalidos')! }
   const { error } = await supabase.rpc('confirm_receipt', { target_request_id: id.data, receipt_lines: parsed.data.map((line) => ({ ...line, comment: line.comment || null })) })
   if (error) return { error: feedbackMessage(managementErrorCode(error, 'gestion-error'))! }
 
@@ -296,7 +297,7 @@ export async function cancelRequest(formData: FormData) {
   const page = `/solicitudes/${requestId.data}`
 
   const { supabase, role } = await requireSession()
-  if (role !== 'requester') redirectAfterAction(withFeedback(page, 'error', 'gestion-datos-invalidos'))
+  if (!isCenterRole(role)) redirectAfterAction(withFeedback(page, 'error', 'gestion-datos-invalidos'))
   const { error } = await supabase.rpc('cancel_request', { target_request_id: requestId.data })
   if (error) redirectAfterAction(withFeedback(page, 'error', managementErrorCode(error, 'gestion-error')))
 

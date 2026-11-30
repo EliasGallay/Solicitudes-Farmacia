@@ -1,3 +1,4 @@
+import { isCenterRole } from '@/lib/users'
 import Link from 'next/link'
 import { Ban, CircleCheck, FilePlus2, MessageSquare, PackageCheck, PackageX, Pencil, Printer, RotateCcw, ShoppingCart, TriangleAlert, Truck, Undo2, type LucideIcon } from 'lucide-react'
 import { addRequestComment, resolveReceiptDifference, voidClosure, voidDelivery } from '@/app/request-management-actions'
@@ -228,7 +229,7 @@ export function RequestHistory({ requestId, role, createdAt, createdBy, deliveri
                 {isAdmin && event.delivery && <DeliveryActions delivery={event.delivery} requestId={requestId} />}
                 {isAdmin && event.closure && !event.closure.voidedAt && isVoidableClosure(event.closure.reason) && <VoidClosureForm closure={event.closure} requestId={requestId} />}
                 {/* El centro imprime la constancia de lo que confirmó haber recibido. */}
-                {role === 'requester' && event.delivery && (event.delivery.confirmed || event.delivery.signedNotes.length > 0) && (
+                {isCenterRole(role) && event.delivery && (event.delivery.confirmed || event.delivery.signedNotes.length > 0) && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     {event.delivery.confirmed && <ReceiptNoteLink deliveryId={event.delivery.id} />}
                     <SignedNoteLinks notes={event.delivery.signedNotes} />

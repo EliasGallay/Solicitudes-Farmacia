@@ -47,7 +47,7 @@ function productSubtitle(product: Product) {
 // `products` llega ya filtrado por el servidor según `area`, `buscar` y `tipo`; la selección se conserva entre búsquedas.
 // `types`: tipos activos del rubro, para el filtro. `canChangeArea`: el usuario tiene más de un rubro.
 // `centers` solo se recibe para el admin, que debe elegir el centro de la solicitud.
-export function NewRequestWizard({ area, canChangeArea, types, products, total, matching, page, pageSize, buscar, tipo, centers }: { area: { key: string; name: string }; canChangeArea: boolean; types: TypeOption[]; products: Product[]; total: number; matching: number; page: number; pageSize: number; buscar?: string; tipo?: string; centers?: Center[] }) {
+export function NewRequestWizard({ area, canChangeArea, withAreaStep, types, products, total, matching, page, pageSize, buscar, tipo, centers }: { area: { key: string; name: string }; canChangeArea: boolean; withAreaStep: boolean; types: TypeOption[]; products: Product[]; total: number; matching: number; page: number; pageSize: number; buscar?: string; tipo?: string; centers?: Center[] }) {
   const [step, setStep] = useState<1 | 2>(1)
   const search = useSearchFilter('buscar', buscar)
   const typeFilter = useUrlFilters()
@@ -109,7 +109,7 @@ export function NewRequestWizard({ area, canChangeArea, types, products, total, 
   if (step === 2) {
     return (
       <>
-        <RequestStepper current={2} />
+        <RequestStepper current={withAreaStep ? 3 : 2} withArea={withAreaStep} />
         <Card data-workflow="review" className="motion-safe:animate-enter-from-below">
           <CardHeader>
             <CardTitle>Revisar solicitud</CardTitle>
@@ -180,7 +180,7 @@ export function NewRequestWizard({ area, canChangeArea, types, products, total, 
 
   return (
     <>
-      <RequestStepper current={1} />
+      <RequestStepper current={withAreaStep ? 2 : 1} withArea={withAreaStep} />
       <Card data-workflow="products" className="motion-safe:animate-enter-from-below">
         <CardHeader>
           <CardTitle>Buscar y agregar productos</CardTitle>
