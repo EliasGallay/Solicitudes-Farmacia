@@ -18,7 +18,6 @@ import { areaName, getAreas } from '@/lib/areas'
 import { listHref } from '@/lib/filters'
 import { INBOX_FILTER, openStatuses, PURCHASE_FILTER, type RequestStatus } from '@/lib/request-status'
 import { argentinaDate, formatDate, formatRequestNumber, relationOne, shiftDate, WAIT_WARNING_DAYS } from '@/lib/requests'
-import { freeLinePending } from '@/lib/free-requests'
 import { greeting } from '@/lib/greeting'
 import { requireSession } from '@/lib/session'
 
@@ -60,36 +59,18 @@ async function DashboardContent() {
   const areas = await getAreas(false, false, true) ?? []
   // Filtrado, orden y límite se resuelven en la base. Misma fuente que Solicitudes: incluye compras generales.
   const countByStatus = (status: RequestStatus) => supabase.from('solicitudes_unificadas').select('id', { count: 'exact', head: true }).eq('request_status', status)
-  const [recentResult, pendingResult, pendingCount, purchaseCount, partialCount, unconfirmedCount, freeLinesResult, freeDeliveredResult] = await Promise.all([
+  const [recentResult, pendingResult, pendingCount, purchaseCount, partialCount, unconfirmedCount] = await Promise.all([
     supabase.from('solicitudes_unificadas').select('id, area, request_number, created_at, request_status, purchase_requirement_number, receipt_unconfirmed_count, receipt_discrepancy_count, items_count').order('created_at', { ascending: false }).limit(RECENT_LIMIT),
-    supabase.from('request_items').select('id, pending_quantity, product:products(name), request:requests(id, request_number, created_at)').gt('pending_quantity', 0).order('request(created_at)', { ascending: false }).limit(PENDING_LIMIT),
+    supabase.from('request_items').select('id, pending_quantity, description, product:products(name), request:requests(id, request_number, created_at)').gt('pending_quantity', 0).order('request(created_at)', { ascending: false }).limit(PENDING_LIMIT),
     countByStatus('pending'),
     // En compras: también las entregas parciales con requerimiento (cuentan además en parciales).
     supabase.from('solicitudes_unificadas').select('id', { count: 'exact', head: true }).or(PURCHASE_FILTER),
     countByStatus('partial'),
     // Solicitudes con entregas que el centro todavía no confirmó.
     supabase.from('solicitudes_unificadas').select('id', { count: 'exact', head: true }).gt('receipt_unconfirmed_count', 0),
-    // Compras generales: líneas con cantidad y sus entregas (las anuladas no cuentan). RLS limita a lo visible.
-    supabase.from('free_request_lines').select('id, description, requested_quantity, free_request:free_requests(id, request_number, created_at, closed_at)').limit(500),
-    supabase.from('free_request_delivery_lines').select('free_request_line_id, delivered_quantity, delivery:free_request_deliveries(voided_at)').limit(1000),
   ])
-  if ([recentResult, pendingResult, pendingCount, purchaseCount, partialCount, unconfirmedCount, freeLinesResult, freeDeliveredResult].some((result) => result.error)) return <Card><ErrorState /></Card>
+  if ([recentResult, pendingResult, pendingCount, purchaseCount, partialCount, unconfirmedCount].some((result) => result.error)) return <Card><ErrorState /></Card>
 
-  // Compras generales: cantidad pendiente por línea, con la misma regla que el detalle del pedido.
-
-  const freeDelivered = new Map<string, number>()
-  for (const row of freeDeliveredResult.data ?? []) {
-    const delivery = relationOne(row.delivery as { voided_at: string | null } | { voided_at: string | null }[] | null)
-    if (!delivery || delivery.voided_at !== null) continue
-    const lineId = row.free_request_line_id as string
-    freeDelivered.set(lineId, (freeDelivered.get(lineId) ?? 0) + Number(row.delivered_quantity))
-  }
-  const freePending = (freeLinesResult.data ?? []).flatMap((line) => {
-    const request = relationOne(line.free_request as { id: string; request_number: number; created_at: string; closed_at: string | null } | { id: string; request_number: number; created_at: string; closed_at: string | null }[] | null)
-    if (!request || request.closed_at !== null) return []
-    const pending = freeLinePending(line.requested_quantity as number | null, freeDelivered.get(line.id as string) ?? 0)
-    return pending > 0 ? [{ id: line.id as string, request: { id: request.id, request_number: request.request_number, created_at: request.created_at }, product: { name: line.description as string }, pending }] : []
-  })
 
   const content = {
     recent: (recentResult.data ?? []).map((request) => ({ id: request.id as string, number: request.request_number as number, createdAt: request.created_at as string, productCount: (request.items_count as number | null) ?? 0, status: request.request_status as RequestStatus, purchase: request.purchase_requirement_number !== null, area: areas.length > 1 ? areaName(areas, request.area as string) : undefined, unconfirmed: (request.receipt_unconfirmed_count as number) > 0, discrepancy: (request.receipt_discrepancy_count as number) > 0 })),
@@ -98,9 +79,10 @@ async function DashboardContent() {
       ...(pendingResult.data ?? []).flatMap((item) => {
         const request = relationOne(item.request as { id: string; request_number: number; created_at: string } | { id: string; request_number: number; created_at: string }[] | null)
         const product = relationOne(item.product as { name: string } | { name: string }[] | null)
-        return request ? [{ id: item.id as string, request, product, pending: item.pending_quantity as number }] : []
+        // Línea de pedido libre (sin producto de catálogo): se muestra su descripción.
+        const name = product?.name ?? (item.description as string | null) ?? null
+        return request ? [{ id: item.id as string, request, product: name ? { name } : null, pending: item.pending_quantity as number }] : []
       }),
-      ...freePending,
     ].sort((a, b) => b.request.created_at.localeCompare(a.request.created_at)).slice(0, PENDING_LIMIT),
   }
 

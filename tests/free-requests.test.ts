@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { freeLinePending, freeReceiptNeedsReason, freeRequestErrorCode, freeRequestLinesSchema, freeRequestMatches, parseFreeRequestLine, sortFreeTimeline } from '../src/lib/free-requests'
+import { freeLinePending, freeLineStatus, freeReceiptNeedsReason, freeRequestErrorCode, freeRequestLinesSchema, freeRequestMatches, parseFreeRequestLine, sortFreeTimeline } from '../src/lib/free-requests'
+
+describe('estado de línea de pedido libre', () => {
+  it('cerrada gana a cualquier otro estado', () => {
+    expect(freeLineStatus(0, 5, true)).toBe('closed')
+    expect(freeLineStatus(2, 3, true)).toBe('closed')
+  })
+
+  it('sin pendiente es entregada; con entrega parcial es partial; sin entregas es pending', () => {
+    expect(freeLineStatus(5, 0, false)).toBe('completed')
+    expect(freeLineStatus(2, 3, false)).toBe('partial')
+    expect(freeLineStatus(0, 5, false)).toBe('pending')
+  })
+
+  it('traduce los códigos nuevos de cierre y cancelación', () => {
+    expect(freeRequestErrorCode('free_line_closed', 'pedido-libre-sin-permiso')).toBe('pedido-libre-linea-cerrada')
+    expect(freeRequestErrorCode('free_has_deliveries', 'pedido-libre-sin-permiso')).toBe('pedido-libre-con-entregas')
+  })
+})
 
 describe('línea de pedido libre', () => {
   it('toma la cantidad del principio cuando viene con "x"', () => {

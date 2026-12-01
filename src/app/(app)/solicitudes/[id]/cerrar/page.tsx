@@ -19,7 +19,7 @@ import { closureReasonLabels, closureReasons, NOTE_MAX_LENGTH } from '@/lib/requ
 import { formatRequestNumber, relationOne } from '@/lib/requests'
 import { requireRole } from '@/lib/session'
 
-type ItemRow = { id: string; requested_quantity: number; delivered_quantity: number; pending_quantity: number; product: { name: string; presentation: string } | { name: string; presentation: string }[] | null }
+type ItemRow = { id: string; description: string | null; requested_quantity: number; delivered_quantity: number; pending_quantity: number; product: { name: string; presentation: string } | { name: string; presentation: string }[] | null }
 
 export default async function ClosePendingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { supabase } = await requireRole('admin')
@@ -28,13 +28,13 @@ export default async function ClosePendingPage({ params, searchParams }: { param
   if (!id.success) return <><BackButton fallback="/solicitudes" /><Card><ErrorState title="No encontramos la solicitud" /></Card></>
   const detailHref = `/solicitudes/${id.data}`
 
-  const { data: request, error } = await supabase.from('requests').select('id, request_number, request_items(id, requested_quantity, delivered_quantity, pending_quantity, product:products(name, presentation))').eq('id', id.data).maybeSingle()
+  const { data: request, error } = await supabase.from('requests').select('id, request_number, request_items(id, description, requested_quantity, delivered_quantity, pending_quantity, product:products(name, presentation))').eq('id', id.data).maybeSingle()
   if (error || !request) return <><BackButton fallback={detailHref} /><Card><ErrorState title="No pudimos cargar la solicitud" /></Card></>
 
   const items = ((request.request_items ?? []) as ItemRow[])
     .filter((item) => item.pending_quantity > 0)
-    .map((item) => ({ id: item.id, product: relationOne(item.product), requested: item.requested_quantity, delivered: item.delivered_quantity, pending: item.pending_quantity }))
-    .sort((a, b) => (a.product?.name ?? '').localeCompare(b.product?.name ?? '', 'es'))
+    .map((item) => ({ id: item.id, product: relationOne(item.product), description: item.description, requested: item.requested_quantity, delivered: item.delivered_quantity, pending: item.pending_quantity }))
+    .sort((a, b) => (a.product?.name ?? a.description ?? '').localeCompare(b.product?.name ?? b.description ?? '', 'es'))
 
   return (
     <>
@@ -56,7 +56,7 @@ export default async function ClosePendingPage({ params, searchParams }: { param
               <CardDescription>Se cierra todo lo pendiente de los productos marcados. Lo ya entregado no cambia.</CardDescription>
             </CardHeader>
             <CardContent>
-              <ClosePendingItems items={items.map((item) => ({ id: item.id, name: item.product?.name ?? 'Producto no disponible', presentation: item.product?.presentation ?? '—', requested: item.requested, delivered: item.delivered, pending: item.pending }))} />
+              <ClosePendingItems items={items.map((item) => ({ id: item.id, name: item.product?.name ?? item.description ?? 'Producto no disponible', presentation: item.product?.presentation ?? '—', requested: item.requested, delivered: item.delivered, pending: item.pending }))} />
             </CardContent>
           </Card>
 

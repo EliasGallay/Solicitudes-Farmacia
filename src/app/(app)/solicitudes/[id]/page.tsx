@@ -1,4 +1,3 @@
-import { FreeRequestDetailView } from '@/components/free-requests/free-request-detail'
 import { isCenterRole } from '@/lib/users'
 import { Suspense } from 'react'
 import { ListPending } from '@/components/list-transition'
@@ -54,17 +53,12 @@ const feedbackSchema = z.object({
 type Feedback = z.infer<typeof feedbackSchema>
 
 export default async function RequestDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
-  const { supabase } = await requireSession()
+  await requireSession()
   const id = z.string().uuid().safeParse((await params).id)
   const query = await searchParams
   const filters = productFiltersSchema.parse(query)
   const feedback = feedbackSchema.parse(query)
 
-  // Pedido de compra general: misma pantalla de solicitudes, con su propio detalle (src/components/free-requests).
-  if (id.success) {
-    const { data: freeRequest } = await supabase.from('free_requests').select('id').eq('id', id.data).maybeSingle()
-    if (freeRequest) return <FreeRequestDetailView id={id.data} feedback={query} />
-  }
 
   return (
     <>
@@ -241,10 +235,10 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
   const actionButtons = isAdmin && summary.pending > 0
     ? (
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Link href={`/solicitudes/${id}/editar`} className={buttonVariants({ variant: 'secondary' })}><Pencil />Corregir</Link>
+        {data.area !== 'compras_generales' && <Link href={`/solicitudes/${id}/editar`} className={buttonVariants({ variant: 'secondary' })}><Pencil />Corregir</Link>}
         <Link href={`/solicitudes/${id}/cerrar`} className={buttonVariants({ variant: 'secondary' })}><PackageX />Cerrar pendiente</Link>
         {/* Solo sin entregas: lo entregado no se mueve (la base lo vuelve a validar). */}
-        {summary.delivered === 0 && <Link href={`/solicitudes/${id}/unificar`} className={buttonVariants({ variant: 'secondary' })}><GitMerge />Unificar</Link>}
+        {summary.delivered === 0 && data.area !== 'compras_generales' && <Link href={`/solicitudes/${id}/unificar`} className={buttonVariants({ variant: 'secondary' })}><GitMerge />Unificar</Link>}
         <Link href={`/solicitudes/${id}/entregar`} className={buttonVariants()}><Truck />Registrar entrega</Link>
       </div>
     )
@@ -391,7 +385,7 @@ function productsHref(requestId: string, filters: ProductFilters, page: number) 
 
 async function RequestProducts({ requestId, filters }: { requestId: string; filters: ProductFilters }) {
   const { supabase } = await requireSession()
-  let query = supabase.from('request_items').select(`id, requested_quantity, delivered_quantity, closed_quantity, pending_quantity, item_status, product:products(name, presentation, type:product_types(label))`, { count: 'exact' }).eq('request_id', requestId)
+  let query = supabase.from('request_items').select(`id, description, requested_quantity, delivered_quantity, closed_quantity, pending_quantity, item_status, product:products(name, presentation, type:product_types(label))`, { count: 'exact' }).eq('request_id', requestId)
   // Búsqueda sobre item_search_text (producto normalizado): todas las palabras deben coincidir.
   query = applySearch(query, 'item_search_text', await searchTerms(supabase, 'productos', filters.buscar ?? ''))
   if (filters.pendiente === 'con') query = query.gt('pending_quantity', 0)
@@ -404,7 +398,8 @@ async function RequestProducts({ requestId, filters }: { requestId: string; filt
     const product = relationOne(item.product as ProductRow | ProductRow[] | null)
     return {
       id: item.id as string,
-      name: product?.name ?? 'Producto no disponible',
+      // Línea de pedido libre (sin producto de catálogo): se muestra su descripción.
+      name: product?.name ?? (item.description as string | null) ?? 'Producto no disponible',
       presentation: product?.presentation ?? '—',
       type: product ? productTypeLabel(product.type) : null,
       requested: item.requested_quantity as number,

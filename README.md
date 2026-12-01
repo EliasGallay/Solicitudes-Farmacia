@@ -204,6 +204,9 @@ Pedidos libres y rol Coordinador de centro (`/pedidos-libres`, diseño en `docs/
 8. `supabase/migrations/202611300008_compras_generales_rubro.sql` (rubro «Compras generales», con `kind = free`; lo ven el coordinador, compras y el admin).
 9. `supabase/migrations/202611300009_free_delivery_numbers.sql` (remito `REM-n` de las entregas de compras generales, de la misma secuencia que las de catálogo).
 10. `supabase/migrations/202611300010_free_request_notifications.sql` (notificaciones de compras generales, y de los coordinadores también para pedidos normales).
+11. `supabase/migrations/202612010001_free_purchase_requirements.sql` (requerimiento de compra en pedidos libres: estado «En compras», búsqueda por requerimiento y acceso de Compras solo a los que lo tienen).
+12. `supabase/migrations/202612010002_free_line_close_and_cancel.sql` (cierre de productos de a uno, cancelación del pedido sin entregas y trigger que bloquea entregas sobre productos cerrados).
+13. `supabase/migrations/202612010003_free_receipt_resolution_and_closure_void.sql` (resolver diferencias de recepción —volver a pendiente o cerrar faltante—, anular cierres de producto y trazabilidad de quién resolvió o anuló).
 
 Correr `supabase/checks/pedido-libre.sql` en una base local después del punto 10: cada fila tiene que empezar con «ok». El check cubre solo las reglas de pedido libre (puntos 1 a 4); las migraciones 7 a 10 se verificaron con consultas puntuales.
 

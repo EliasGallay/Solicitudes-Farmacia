@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Landmark } from 'lucide-react'
 import { z } from 'zod'
 import { PrintButton } from '@/components/deliveries/print-button'
+import { FreeReceiptNote } from '@/components/free-requests/free-receipt-note'
 import { buttonVariants } from '@/components/ui/button'
 import { areaName, getAreas } from '@/lib/areas'
 import { getDelivery, type DeliveryDetail } from '@/lib/deliveries'
@@ -32,6 +33,12 @@ export default async function ReceiptNotePage({ params }: { params: Promise<{ id
   const { supabase, centerName: ownCenter } = await requireSession()
   const id = z.string().uuid().safeParse((await params).id)
   const delivery = id.success ? await getDelivery(supabase, id.data).catch(() => null) : null
+
+  // Entrega de pedido libre (compras generales): constancia propia.
+  if (!delivery && id.success) {
+    const freeNote = await FreeReceiptNote({ id: id.data })
+    if (freeNote) return freeNote
+  }
 
   if (!delivery) {
     return (

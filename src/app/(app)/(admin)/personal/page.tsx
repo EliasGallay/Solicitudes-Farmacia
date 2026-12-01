@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { IdCard } from 'lucide-react'
 import { EmptyState } from '@/components/empty-state'
+import { FiltersDisclosure } from '@/components/filter-disclosure'
 import { ErrorState } from '@/components/error-state'
 import { PageHeader } from '@/components/page-header'
 import { RowActions } from '@/components/staff/row-actions'
@@ -154,12 +155,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
         ))}
       </div>
 
-      <details className="group mb-6 rounded-lg border border-border bg-surface p-4 shadow-card">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold text-foreground lg:hidden">
-          Filtros
-          <span aria-hidden className="text-foreground-secondary transition-transform group-open:rotate-180">▾</span>
-        </summary>
-        <div className="mt-4 hidden group-open:block lg:mt-0 lg:block">
+      <FiltersDisclosure activeCount={[params.q, params.profesion, params.centro].filter(Boolean).length}>
         <StaffFilters
           q={params.q}
           profesion={params.profesion}
@@ -168,8 +164,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           professions={professions}
           centers={centers.map((center) => ({ value: center.id, label: center.name }))}
         />
-        </div>
-      </details>
+      </FiltersDisclosure>
 
       {emptyWithoutFilters ? (
         <EmptyState icon={IdCard} title="Todavía no hay personal cargado" action={<Link href={`${PATH}?nuevo=1`} className={buttonVariants({ variant: 'default' })}>Cargar trabajador</Link>}>
