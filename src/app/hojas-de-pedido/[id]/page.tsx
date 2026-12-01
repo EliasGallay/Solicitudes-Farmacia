@@ -23,7 +23,7 @@ export default async function RequestSheetPage({ params }: { params: Promise<{ i
   const isAdmin = role === 'admin'
   const id = z.string().uuid().safeParse((await params).id)
   const { data } = id.success
-    ? await supabase.from('requests').select('id, area, health_center_id, request_number, created_at, created_by, request_status, observations, purchase_requirement_number, request_items(id, requested_quantity, delivered_quantity, closed_quantity, pending_quantity, product:products(name, presentation, type:product_types(label)))').eq('id', id.data).maybeSingle()
+    ? await supabase.from('requests').select('id, area, health_center_id, request_number, created_at, created_by, request_status, observations, purchase_requirement_number, request_items(id, description, requested_quantity, delivered_quantity, closed_quantity, pending_quantity, product:products(name, presentation, type:product_types(label)))').eq('id', id.data).maybeSingle()
     : { data: null }
 
   if (!data) {
@@ -45,12 +45,12 @@ export default async function RequestSheetPage({ params }: { params: Promise<{ i
   const centerName = centers ? centers.find((center) => center.id === data.health_center_id)?.name : ownCenter
   const requestHref = `/solicitudes/${data.id}`
 
-  const items = ((data.request_items ?? []) as { id: string; requested_quantity: number; delivered_quantity: number; closed_quantity: number; pending_quantity: number; product: ProductRow | ProductRow[] | null }[])
+  const items = ((data.request_items ?? []) as { id: string; description: string | null; requested_quantity: number; delivered_quantity: number; closed_quantity: number; pending_quantity: number; product: ProductRow | ProductRow[] | null }[])
     .map((item) => {
       const product = relationOne(item.product)
       return {
         id: item.id,
-        name: product?.name ?? 'Producto no disponible',
+        name: product?.name ?? item.description ?? 'Producto no disponible',
         presentation: product?.presentation ?? '—',
         type: product ? productTypeLabel(product.type) : '—',
         requested: item.requested_quantity,

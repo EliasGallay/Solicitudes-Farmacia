@@ -48,7 +48,8 @@ export async function createFreeRequest(formData: FormData) {
   const parsed = freeRequestLinesSchema.safeParse(items)
   if (!parsed.success) return failTo('pedido-libre-datos-invalidos')
 
-  const { data: id, error } = await supabase.rpc('create_free_request', {
+  // Desde la migración 202612010005 el pedido se crea como solicitud del rubro compras_generales.
+  const { data: id, error } = await supabase.rpc('create_compras_generales_request', {
     p_comment: comment || null,
     p_lines: parsed.data.map((line) => ({ description: line.description, quantity: line.quantity })),
   })

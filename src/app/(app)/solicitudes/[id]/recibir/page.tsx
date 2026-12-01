@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import { PackageCheck, Printer } from 'lucide-react'
 import { z } from 'zod'
 import { BackButton } from '@/components/back-button'
-import { FreeReceiptPage } from '@/components/free-requests/free-request-pages'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { PageHeader } from '@/components/page-header'
@@ -17,7 +16,7 @@ import type { RequestStatus } from '@/lib/request-status'
 import { requireSession } from '@/lib/session'
 
 type ProductRelation = { name: string; presentation: string } | { name: string; presentation: string }[] | null
-type LineRow = { id: string; current_quantity: number; status: string; receipt: { id: string } | { id: string }[] | null; request_item: { product: ProductRelation } | { product: ProductRelation }[] | null }
+type LineRow = { id: string; current_quantity: number; status: string; receipt: { id: string } | { id: string }[] | null; request_item: { description: string | null; product: ProductRelation } | { description: string | null; product: ProductRelation }[] | null }
 
 // Confirmación de recepción (solicitante): las líneas de entregas activas que nadie del centro
 // confirmó todavía, agrupadas por remito.
@@ -26,15 +25,12 @@ export default async function ConfirmReceiptPage({ params }: { params: Promise<{
   const id = z.string().uuid().safeParse((await params).id)
   if (!id.success) return <><BackButton fallback="/solicitudes" /><Card><ErrorState title="No encontramos la solicitud" /></Card></>
   const detailHref = `/solicitudes/${id.data}`
-  // Pedido libre (compras generales): confirmación en su propia página.
-  const { data: freeRequest } = await supabase.from('free_requests').select('id').eq('id', id.data).maybeSingle()
-  if (freeRequest) return <FreeReceiptPage id={id.data} />
   // El admin no confirma recepciones: las confirma el centro.
   if (!isCenterRole(role)) redirect(detailHref)
 
   const [{ data: request, error }, { data: deliveries, error: deliveriesError }] = await Promise.all([
     supabase.from('requests').select('id, request_number, request_status, purchase_requirement_number').eq('id', id.data).maybeSingle(),
-    supabase.from('deliveries').select('id, delivery_number, created_at, delivery_items(id, current_quantity, status, receipt:delivery_item_receipts(id), request_item:request_items(product:products(name, presentation)))').eq('request_id', id.data).is('voided_at', null).order('created_at'),
+    supabase.from('deliveries').select('id, delivery_number, created_at, delivery_items(id, current_quantity, status, receipt:delivery_item_receipts(id), request_item:request_items(description, product:products(name, presentation)))').eq('request_id', id.data).is('voided_at', null).order('created_at'),
   ])
   if (error || deliveriesError || !request) return <><BackButton fallback={detailHref} /><Card><ErrorState title="No pudimos cargar la solicitud" /></Card></>
 
@@ -45,8 +41,9 @@ export default async function ConfirmReceiptPage({ params }: { params: Promise<{
     lines: ((delivery.delivery_items ?? []) as LineRow[])
       .filter((line) => line.status === 'active' && !relationOne(line.receipt))
       .map((line) => {
-        const product = relationOne(relationOne(line.request_item)?.product ?? null)
-        return { id: line.id, name: product?.name ?? 'Producto no disponible', presentation: product?.presentation ?? '—', delivered: line.current_quantity }
+        const item = relationOne(line.request_item)
+        const product = relationOne(item?.product ?? null)
+        return { id: line.id, name: product?.name ?? item?.description ?? 'Producto no disponible', presentation: product?.presentation ?? '—', delivered: line.current_quantity }
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'es')),
   })).filter((group) => group.lines.length > 0)
