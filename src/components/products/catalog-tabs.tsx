@@ -15,7 +15,7 @@ export function CatalogTabs() {
   const current = pathname.startsWith('/catalogos/tipos') ? '/catalogos/tipos' : '/catalogos'
 
   return (
-    <nav aria-label="Secciones de catálogos" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
+    <nav aria-label="Secciones de catálogos" className="mb-6 flex gap-1 border-b border-border">
       {tabs.map((tab) => {
         const active = tab.href === current
         return (

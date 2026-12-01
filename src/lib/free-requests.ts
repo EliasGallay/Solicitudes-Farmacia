@@ -45,6 +45,15 @@ export function freeLinePending(requested: number | null, delivered: number): nu
 }
 
 // Una confirmación con menos de lo entregado es una diferencia y exige motivo.
+// Estado de una línea para la tabla de productos (mismos valores que StatusBadge de catálogo).
+export type FreeLineStatus = 'pending' | 'partial' | 'completed' | 'closed'
+
+export function freeLineStatus(delivered: number, pending: number, closed: boolean): FreeLineStatus {
+  if (closed) return 'closed'
+  if (pending === 0) return 'completed'
+  return delivered > 0 ? 'partial' : 'pending'
+}
+
 export function freeReceiptNeedsReason(delivered: number, received: number): boolean {
   return received < delivered
 }
@@ -62,6 +71,11 @@ const freeErrorCodes: Record<string, FeedbackCode> = {
   free_closed: 'pedido-libre-cerrado',
   free_already_closed: 'pedido-libre-cerrado',
   free_nothing_pending: 'pedido-libre-sin-pendiente',
+  free_line_closed: 'pedido-libre-linea-cerrada',
+  free_has_deliveries: 'pedido-libre-con-entregas',
+  free_invalid_resolution: 'pedido-libre-datos-invalidos',
+  free_no_difference: 'pedido-libre-sin-diferencia',
+  free_difference_resolved: 'pedido-libre-diferencia-ya-resuelta',
   free_reason_required: 'pedido-libre-motivo-requerido',
   free_delivery_voided: 'pedido-libre-entrega-ya-anulada',
   free_already_confirmed: 'pedido-libre-ya-confirmado',
@@ -89,8 +103,9 @@ export function freeRequestMatches(filters: FreeRequestFilters, request: { healt
 }
 
 // Eventos de la trazabilidad en orden cronológico. `at` es ISO 8601 en UTC, así que ordena como texto.
-export type FreeTimelineEvent = { at: string; actor: string | null; text: string }
+// `extra`: contenido opcional del evento (por ejemplo, los botones de una entrega en el historial).
+export type FreeTimelineEvent<Extra = never> = { at: string; actor: string | null; text: string; extra?: Extra }
 
-export function sortFreeTimeline(events: FreeTimelineEvent[]): FreeTimelineEvent[] {
+export function sortFreeTimeline<T extends { at: string }>(events: T[]): T[] {
   return [...events].sort((a, b) => a.at.localeCompare(b.at))
 }

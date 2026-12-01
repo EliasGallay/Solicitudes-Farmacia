@@ -51,7 +51,7 @@ export async function getDelivery(supabase: SupabaseClient, id: string): Promise
     .from('deliveries')
     // deliveries y requests tienen dos FK a profiles cada una (quien entrega y quien anula; quien
     // solicita y quien registra el requerimiento de compra): se nombran explícitamente.
-    .select('id, delivery_number, created_at, created_by, note, voided_at, void_reason, creator:profiles!deliveries_created_by_fkey(full_name), voider:profiles!deliveries_voided_by_fkey(full_name), request:requests(id, request_number, area, health_center_id, created_at, creator:profiles!requests_created_by_fkey(full_name),health_center:health_centers(name)), delivery_items(id, current_quantity, receipt:delivery_item_receipts(received_quantity, comment, wrong_product, resolution, created_at, created_by, signed_note_id), request_item:request_items(requested_quantity, product:products(name, presentation)))')
+    .select('id, delivery_number, created_at, created_by, note, voided_at, void_reason, creator:profiles!deliveries_created_by_fkey(full_name), voider:profiles!deliveries_voided_by_fkey(full_name), request:requests(id, request_number, area, health_center_id, created_at, creator:profiles!requests_created_by_fkey(full_name),health_center:health_centers(name)), delivery_items(id, current_quantity, receipt:delivery_item_receipts(received_quantity, comment, wrong_product, resolution, created_at, created_by, signed_note_id), request_item:request_items(requested_quantity, description, product:products(name, presentation)))')
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
@@ -65,7 +65,8 @@ export async function getDelivery(supabase: SupabaseClient, id: string): Promise
     const receipt = relationOne(line.receipt)
     return {
       id: line.id,
-      name: product?.name ?? 'Producto no disponible',
+      // Línea de pedido libre (sin producto de catálogo): se muestra su descripción.
+      name: product?.name ?? (item as { description?: string | null } | null)?.description ?? 'Producto no disponible',
       presentation: product?.presentation ?? '—',
       requested: item?.requested_quantity ?? 0,
       quantity: line.current_quantity,
