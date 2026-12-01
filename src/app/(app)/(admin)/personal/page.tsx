@@ -212,7 +212,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
             </TableBody>
           </Table>
 
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-border md:hidden">
             {visible.map((member) => (
               <li key={member.id} className="flex items-center gap-3 px-4 py-3">
                 <Link href={`${PATH}/${member.id}`} className="min-w-0 flex-1">
