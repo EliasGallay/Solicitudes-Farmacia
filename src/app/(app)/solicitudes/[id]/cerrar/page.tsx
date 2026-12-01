@@ -3,6 +3,7 @@ import { PackageCheck } from 'lucide-react'
 import { z } from 'zod'
 import { closePending } from '@/app/request-management-actions'
 import { BackButton } from '@/components/back-button'
+import { FreeClosePage } from '@/components/free-requests/free-request-pages'
 import { ConfirmSubmit } from '@/components/confirm-submit'
 import { ClosePendingItems } from '@/components/requests/close-items-picker'
 import { EmptyState } from '@/components/empty-state'
@@ -27,6 +28,10 @@ export default async function ClosePendingPage({ params, searchParams }: { param
   const { error: feedbackError } = await searchParams
   if (!id.success) return <><BackButton fallback="/solicitudes" /><Card><ErrorState title="No encontramos la solicitud" /></Card></>
   const detailHref = `/solicitudes/${id.data}`
+
+  // Pedido libre (compras generales): cierre por producto en su propia página.
+  const { data: freeRequest } = await supabase.from('free_requests').select('id').eq('id', id.data).maybeSingle()
+  if (freeRequest) return <FreeClosePage id={id.data} error={feedbackError} />
 
   const { data: request, error } = await supabase.from('requests').select('id, request_number, request_items(id, requested_quantity, delivered_quantity, pending_quantity, product:products(name, presentation))').eq('id', id.data).maybeSingle()
   if (error || !request) return <><BackButton fallback={detailHref} /><Card><ErrorState title="No pudimos cargar la solicitud" /></Card></>

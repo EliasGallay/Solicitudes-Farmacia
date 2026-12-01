@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { PackageCheck, Printer } from 'lucide-react'
 import { z } from 'zod'
 import { BackButton } from '@/components/back-button'
+import { FreeReceiptPage } from '@/components/free-requests/free-request-pages'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { PageHeader } from '@/components/page-header'
@@ -25,6 +26,9 @@ export default async function ConfirmReceiptPage({ params }: { params: Promise<{
   const id = z.string().uuid().safeParse((await params).id)
   if (!id.success) return <><BackButton fallback="/solicitudes" /><Card><ErrorState title="No encontramos la solicitud" /></Card></>
   const detailHref = `/solicitudes/${id.data}`
+  // Pedido libre (compras generales): confirmación en su propia página.
+  const { data: freeRequest } = await supabase.from('free_requests').select('id').eq('id', id.data).maybeSingle()
+  if (freeRequest) return <FreeReceiptPage id={id.data} />
   // El admin no confirma recepciones: las confirma el centro.
   if (!isCenterRole(role)) redirect(detailHref)
 
