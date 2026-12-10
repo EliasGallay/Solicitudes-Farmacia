@@ -2,10 +2,10 @@ import { BackButton } from '@/components/back-button'
 import { VehicleForm } from '@/components/fleet/vehicle-form'
 import { PageHeader } from '@/components/page-header'
 import { Card, CardContent } from '@/components/ui/card'
-import { requireRole } from '@/lib/session'
+import { requireFleetAccess } from '@/lib/session'
 
 export default async function NewVehiclePage() {
-  await requireRole('admin')
+  await requireFleetAccess()
   return (
     <>
       <BackButton fallback="/movilidad" />
