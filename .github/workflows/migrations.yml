@@ -17,7 +17,8 @@ jobs:
     environment: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # URL del Session pooler (IPv4). La conexión directa es solo IPv6 y los runners no la soportan.
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v4
@@ -27,10 +28,10 @@ jobs:
           version: latest
 
       - name: Simular migraciones pendientes
-        run: supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --dry-run
+        run: supabase db push --remote="$SUPABASE_DB_URL" --dry-run
 
       - name: Aplicar migraciones
-        run: supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
+        run: supabase db push --remote="$SUPABASE_DB_URL" --yes
 
       # Solo en develop (preview). Producción nunca recibe usuarios ni datos de prueba.
       - name: Crear usuarios de prueba en Auth
@@ -71,4 +72,4 @@ jobs:
 
       - name: Cargar datos de prueba
         if: github.ref_name == 'develop'
-        run: supabase db query --remote="$SUPABASE_PROJECT_REF" --file supabase/seed/datos-prueba-develop.sql --yes
+        run: supabase db query --remote="$SUPABASE_DB_URL" --file supabase/seed/datos-prueba-develop.sql --yes
