@@ -238,7 +238,7 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
         {data.area !== 'compras_generales' && <Link href={`/solicitudes/${id}/editar`} className={buttonVariants({ variant: 'secondary' })}><Pencil />Corregir</Link>}
         <Link href={`/solicitudes/${id}/cerrar`} className={buttonVariants({ variant: 'secondary' })}><PackageX />Cerrar pendiente</Link>
         {/* Solo sin entregas: lo entregado no se mueve (la base lo vuelve a validar). */}
-        {summary.delivered === 0 && data.area !== 'compras_generales' && <Link href={`/solicitudes/${id}/unificar`} className={buttonVariants({ variant: 'secondary' })}><GitMerge />Unificar</Link>}
+        {summary.delivered === 0 && <Link href={`/solicitudes/${id}/unificar`} className={buttonVariants({ variant: 'secondary' })}><GitMerge />Unificar</Link>}
         <Link href={`/solicitudes/${id}/entregar`} className={buttonVariants()}><Truck />Registrar entrega</Link>
       </div>
     )
