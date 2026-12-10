@@ -17,7 +17,8 @@ jobs:
     environment: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      # URL del Session pooler (IPv4). La conexión directa es solo IPv6 y los runners no la soportan.
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # Solo se usa para tomar el host del Session pooler (lo que va después de la última @).
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
     steps:
@@ -27,11 +28,25 @@ jobs:
         with:
           version: latest
 
+      # La conexión directa a la base es solo IPv6 y los runners no tienen IPv6: se usa el Session pooler (IPv4).
+      # La URL se arma acá para codificar la contraseña y no depender de que el secret esté bien escrito.
+      - name: Armar URL de conexión
+        run: |
+          host="${SUPABASE_DB_URL##*@}"
+          host="${host//[$'\t\r\n ']/}"
+          if [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "$host" ]; then
+            echo "Faltan SUPABASE_DB_PASSWORD o SUPABASE_DB_URL en el environment"
+            exit 1
+          fi
+          password=$(jq -rn --arg p "$SUPABASE_DB_PASSWORD" '$p|@uri')
+          echo "::add-mask::$password"
+          echo "DB_URL=postgresql://postgres.${SUPABASE_PROJECT_REF}:${password}@${host}" >> "$GITHUB_ENV"
+
       - name: Simular migraciones pendientes
-        run: supabase db push --remote="$SUPABASE_DB_URL" --dry-run
+        run: supabase db push --remote="$DB_URL" --dry-run
 
       - name: Aplicar migraciones
-        run: supabase db push --remote="$SUPABASE_DB_URL" --yes
+        run: supabase db push --remote="$DB_URL" --yes
 
       # Solo en develop (preview). Producción nunca recibe usuarios ni datos de prueba.
       - name: Crear usuarios de prueba en Auth
@@ -72,4 +87,4 @@ jobs:
 
       - name: Cargar datos de prueba
         if: github.ref_name == 'develop'
-        run: supabase db query --remote="$SUPABASE_DB_URL" --file supabase/seed/datos-prueba-develop.sql --yes
+        run: supabase db query --remote="$DB_URL" --file supabase/seed/datos-prueba-develop.sql --yes
