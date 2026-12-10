@@ -51,7 +51,7 @@ export default async function FleetPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-wrap gap-3 max-sm:[&>*]:flex-1">
             <Link href="/movilidad/solicitudes" className={buttonVariants({ variant: 'secondary' })}><ClipboardList />Solicitudes de servicio</Link>
             <Link href="/movilidad/solicitudes/nueva" className={buttonVariants({ variant: isAdmin ? 'secondary' : 'default' })}><Wrench />Pedir reparación</Link>
-            {isAdmin && <Link href="/movilidad/vehiculos/nuevo" className={buttonVariants()}><Plus />Nuevo vehículo</Link>}
+            <Link href="/movilidad/vehiculos/nuevo" className={buttonVariants()}><Plus />Nuevo vehículo</Link>
           </div>
         )}
       />
