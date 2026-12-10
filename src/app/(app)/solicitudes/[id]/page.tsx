@@ -90,12 +90,12 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
     // El centro se muestra al admin y a Compras: el solicitante ve únicamente las de su centro.
     isAdmin || purchasing ? getCenters().then((result) => result ?? []) : null,
     supabase.from('requests').select('id, area, health_center_id, request_number, created_at, created_by, request_status, observations, purchase_requirement_number, purchase_requirement_at, purchase_requirement_by, request_items(requested_quantity, delivered_quantity, pending_quantity, closed_quantity)').eq('id', id).maybeSingle(),
-    supabase.from('deliveries').select('id, delivery_number, created_at, created_by, note, voided_at, voided_by, void_reason, delivery_items(id, current_quantity, request_item:request_items(product:products(name)))').eq('request_id', id).order('created_at'),
-    supabase.from('request_item_closures').select('id, quantity, reason, detail, created_at, created_by, voided_at, voided_by, void_reason, request_item:request_items(product:products(name))').eq('request_id', id).order('created_at'),
+    supabase.from('deliveries').select('id, delivery_number, created_at, created_by, note, voided_at, voided_by, void_reason, delivery_items(id, current_quantity, request_item:request_items(description, product:products(name)))').eq('request_id', id).order('created_at'),
+    supabase.from('request_item_closures').select('id, quantity, reason, detail, created_at, created_by, voided_at, voided_by, void_reason, request_item:request_items(description, product:products(name))').eq('request_id', id).order('created_at'),
     // Recepciones del centro, línea por línea (supabase/migrations/202610040001_delivery_receipts.sql).
     supabase.from('delivery_item_receipts').select('id, delivery_item_id, delivered_quantity, received_quantity, comment, wrong_product, created_by, created_at, resolution, resolution_note, resolved_by, resolved_at, signed_note_id').eq('request_id', id).order('created_at'),
     // Correcciones del admin (supabase/migrations/202610230001_request_edits.sql).
-    supabase.from('request_item_edits').select('previous_quantity, new_quantity, reason, created_at, created_by, request_item:request_items(product:products(name))').eq('request_id', id).order('created_at'),
+    supabase.from('request_item_edits').select('previous_quantity, new_quantity, reason, created_at, created_by, request_item:request_items(description, product:products(name))').eq('request_id', id).order('created_at'),
     // Nombres de todos los que actuaron sobre la solicitud. Por RLS de profiles el solicitante solo lee
     // su propio perfil; esta RPC le devuelve solo el nombre de sus compañeros y del admin
     // (supabase/migrations/202610030001_request_actor_names.sql).
@@ -143,8 +143,7 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
     : null
   const center = centers && { name: centers.find((option) => option.id === centerId)?.name ?? 'Centro no disponible', tone: centerTone(centers, centerId) }
 
-  type ProductName = { name: string } | { name: string }[] | null
-  type LineRow = { id: string; current_quantity: number; request_item: { product: ProductName } | { product: ProductName }[] | null }
+  type LineRow = { id: string; current_quantity: number; request_item: HistoryItem | HistoryItem[] | null }
   const receiptsList = (receiptRows ?? []) as { id: string; delivery_item_id: string; delivered_quantity: number; received_quantity: number; comment: string | null; wrong_product: boolean; created_by: string; created_at: string; resolution: ReceiptResolution | null; resolution_note: string | null; resolved_by: string | null; resolved_at: string | null; signed_note_id: string | null }[]
   const confirmedLines = new Set(receiptsList.map((receipt) => receipt.delivery_item_id))
 
@@ -153,7 +152,7 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
   const deliveries: DeliverySummary[] = (deliveryRows ?? []).map((row) => {
     const lines = (row.delivery_items ?? []) as LineRow[]
     for (const line of lines) {
-      const name = relationOne(relationOne(line.request_item)?.product ?? null)?.name ?? 'Producto no disponible'
+      const name = historyItemName(line.request_item)
       lineInfo.set(line.id, { name, deliveryNumber: row.delivery_number as number, active: !row.voided_at })
     }
     return {
@@ -200,7 +199,7 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
   const edits = new Map<string, EditEvent>()
   for (const row of editRows ?? []) {
     const key = `${row.created_at}|${row.created_by}`
-    const productName = relationOne(relationOne(row.request_item as { product: ProductName } | { product: ProductName }[] | null)?.product ?? null)?.name ?? 'Producto no disponible'
+    const productName = historyItemName(row.request_item as HistoryItem | HistoryItem[] | null)
     const event = edits.get(key) ?? { at: row.created_at as string, by: actorName(row.created_by as string), reason: row.reason as string, products: [] }
     event.products.push({ name: productName, previous: row.previous_quantity as number | null, quantity: row.new_quantity as number })
     edits.set(key, event)
@@ -217,7 +216,7 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
   for (const row of closureRows ?? []) {
     if (row.reason === 'no_recibido') continue
     const key = `${row.created_at}|${row.reason}|${row.created_by}`
-    const productName = relationOne(relationOne(row.request_item as { product: { name: string } | { name: string }[] | null } | { product: { name: string } | { name: string }[] | null }[] | null)?.product ?? null)?.name ?? 'Producto no disponible'
+    const productName = historyItemName(row.request_item as HistoryItem | HistoryItem[] | null)
     const event = closures.get(key) ?? { ids: [], at: row.created_at as string, by: actorName(row.created_by as string), reason: row.reason as ClosureReason, detail: row.detail as string | null, products: [], voidedAt: row.voided_at as string | null, voidedBy: row.voided_at ? actorName(row.voided_by as string | null) : null, voidReason: row.void_reason as string | null }
     event.ids.push(row.id as string)
     event.products.push({ name: productName, quantity: row.quantity as number })
@@ -378,6 +377,13 @@ async function RequestDetail({ id, filters, feedback }: { id: string; filters: P
 // Filtra en la base: búsqueda sobre products y pendiente vía columnas computadas
 // (supabase/migrations/202609240001_request_item_quantities.sql).
 type ProductRow = { name: string; presentation: string; type: ProductTypeRelation }
+
+// Nombre de una línea para el historial. Las líneas libres (compras generales) no tienen producto: se muestra su descripción.
+type HistoryItem = { description?: string | null; product: { name: string } | { name: string }[] | null }
+function historyItemName(requestItem: HistoryItem | HistoryItem[] | null | undefined): string {
+  const item = relationOne(requestItem)
+  return relationOne(item?.product ?? null)?.name ?? item?.description ?? 'Producto no disponible'
+}
 
 function productsHref(requestId: string, filters: ProductFilters, page: number) {
   return listHref(`/solicitudes/${requestId}`, { buscar: filters.buscar, pendiente: filters.pendiente, por_pagina: pageSizeParam(filters.por_pagina) }, page)
