@@ -30,12 +30,13 @@ function revalidateFleet() {
   revalidatePath(FLEET_HOME, 'layout')
 }
 
-// Formularios cliente de alta y edición (solo admin): devuelven el error para no perder lo cargado.
+// Formularios cliente de alta y edición: devuelven el error para no perder lo cargado.
+// El alta la pueden hacer admin y Movilidad (policy vehicles_insert_allowed); la edición, solo admin.
 export async function createVehicle(values: VehicleInput): Promise<{ error: string }> {
   const parsed = vehicleSchema.safeParse(values)
   if (!parsed.success) return { error: feedbackMessage('vehiculo-invalido')! }
 
-  const { supabase } = await requireRole('admin')
+  const { supabase } = await requireFleetAccess()
   const { data, error } = await supabase.from('vehicles').insert(parsed.data).select('id').single()
   if (error || !data) return { error: feedbackMessage(fleetErrorCode(error))! }
 
