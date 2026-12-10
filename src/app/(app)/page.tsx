@@ -59,15 +59,27 @@ async function DashboardContent() {
   const areas = await getAreas(false, false, true) ?? []
   // Filtrado, orden y límite se resuelven en la base. Misma fuente que Solicitudes: incluye compras generales.
   const countByStatus = (status: RequestStatus) => supabase.from('solicitudes_unificadas').select('id', { count: 'exact', head: true }).eq('request_status', status)
+  // Últimas solicitudes en dos pasos: la vista calcula las columnas de recepción por fila, así que primero se
+  // ordenan y limitan solo los ids (sin esas columnas) y después se piden los detalles de esas pocas filas.
+  const recentQuery = (async () => {
+    const { data: ids, error } = await supabase.from('solicitudes_unificadas').select('id').order('created_at', { ascending: false }).limit(RECENT_LIMIT)
+    if (error) return { data: null, error }
+    const idList = (ids ?? []).map((row) => row.id as string)
+    if (idList.length === 0) return { data: [], error: null }
+    const detail = await supabase.from('solicitudes_unificadas').select('id, area, request_number, created_at, request_status, purchase_requirement_number, receipt_unconfirmed_count, receipt_discrepancy_count, items_count').in('id', idList)
+    // Mantiene el orden de la primera consulta (más recientes primero).
+    const position = new Map(idList.map((id, index) => [id, index]))
+    return { data: (detail.data ?? []).sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0)), error: detail.error }
+  })()
   const [recentResult, pendingResult, pendingCount, purchaseCount, partialCount, unconfirmedCount] = await Promise.all([
-    supabase.from('solicitudes_unificadas').select('id, area, request_number, created_at, request_status, purchase_requirement_number, receipt_unconfirmed_count, receipt_discrepancy_count, items_count').order('created_at', { ascending: false }).limit(RECENT_LIMIT),
+    recentQuery,
     supabase.from('request_items').select('id, pending_quantity, description, product:products(name), request:requests(id, request_number, created_at)').gt('pending_quantity', 0).order('request(created_at)', { ascending: false }).limit(PENDING_LIMIT),
     countByStatus('pending'),
     // En compras: también las entregas parciales con requerimiento (cuentan además en parciales).
     supabase.from('solicitudes_unificadas').select('id', { count: 'exact', head: true }).or(PURCHASE_FILTER),
     countByStatus('partial'),
-    // Solicitudes con entregas que el centro todavía no confirmó.
-    supabase.from('solicitudes_unificadas').select('id', { count: 'exact', head: true }).gt('receipt_unconfirmed_count', 0),
+    // Solicitudes con entregas que el centro todavía no confirmó (RPC de conjunto: el filtro por la vista hacía timeout).
+    supabase.rpc('count_pending_receipt_requests'),
   ])
   if ([recentResult, pendingResult, pendingCount, purchaseCount, partialCount, unconfirmedCount].some((result) => result.error)) return <Card><ErrorState /></Card>
 
@@ -92,7 +104,7 @@ async function DashboardContent() {
         <MetricCard compact icon={Clock} value={pendingCount.count ?? 0} label="Pendientes" tone="warning" href="/solicitudes?estado=pending" />
         <MetricCard compact icon={ShoppingCart} value={purchaseCount.count ?? 0} label="En compras" shortLabel="Compras" tone="warning" href="/solicitudes?estado=purchase" />
         <MetricCard compact icon={Truck} value={partialCount.count ?? 0} label="Entregas parciales" shortLabel="Parciales" tone="info" href="/solicitudes?estado=partial" />
-        <MetricCard compact icon={PackageCheck} value={unconfirmedCount.count ?? 0} label="Por confirmar recepción" shortLabel="Recibir" tone="success" href="/solicitudes?estado=por_confirmar" />
+        <MetricCard compact icon={PackageCheck} value={unconfirmedCount.data ?? 0} label="Por confirmar recepción" shortLabel="Recibir" tone="success" href="/solicitudes?estado=por_confirmar" />
       </div>
       <Card data-tour="home-recent" className="xl:col-span-2">
         <CardHeader className="flex-row items-center justify-between gap-3">
